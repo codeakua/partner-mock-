@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>履歴書・PR動画｜パートナー求職会員サイト（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="shell">
+
+  <header class="topbar">
+    <a class="icon-btn" href="home.html" id="back-btn" aria-label="戻る"></a>
+    <div class="topbar-title">履歴書・職務経歴書・PR動画</div>
+    <div class="spacer"></div>
+  </header>
+
+  <div id="content"></div>
+
+  <footer class="footer">© 2026 株式会社パートナー<br>このサイトはモック（画面見本）です</footer>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+initPage({
+  chrome: 'member', tab: 'home', lang: false,
+  guard: { as: 'member_verified', allowed: ['member_pre', 'member_verified'] }
+});
+qs('#back-btn').innerHTML = icon('back');
+
+const m = currentMember() || MEMBERS.find(x => x.id === 'm02');
+const verified = m.identity === 'verified';
+
+const docs = verified ? [
+  { icon: '📄', name: '履歴書', ver: 'v2', state: 'パートナー承認済み', tone: 'ok', meta: '2026-07-20 承認｜v1は企業提供済み版として保存' },
+  { icon: '📄', name: '職務経歴書', ver: 'v1', state: 'パートナー承認済み', tone: 'ok', meta: '2026-07-20 承認' },
+  { icon: '📑', name: '企業紹介用プロフィールPDF（日中）', ver: 'v2', state: '生成済み・本人確認済み', tone: 'ok', meta: '確認済みデータから自動生成（履歴書v2と紐づけ）' },
+  { icon: '📜', name: '資格証明（JLPT N4）', ver: 'v1', state: '確認済み', tone: 'ok', meta: '2026-07-18 原本確認' }
+] : [
+  { icon: '📄', name: '履歴書', ver: '—', state: '未登録', tone: 'muted', meta: '本人確認のあと、担当者と一緒に準備できます' }
+];
+
+const flagVideo = FLAGS.find(f => f.id === 'pr_video');
+
+qs('#content').innerHTML =
+  '<div class="page-head"><h1>📄 履歴書・職務経歴書・PR動画</h1>' +
+  '<p class="sub">就職活動に使う最終版はこのサイトで版（バージョン）ごとに管理します。企業へ渡した版が勝手に上書きされることはありません。</p></div>' +
+
+  '<h2 class="sec-h">書類</h2>' +
+  '<div class="menu-card">' +
+  docs.map(d =>
+    '<div class="file-row"><div class="f-icon">' + d.icon + '</div>' +
+    '<div class="f-main"><div class="f-name">' + esc(d.name) + '（' + esc(d.ver) + '）</div>' +
+    '<div class="f-meta">' + esc(d.meta) + '</div></div>' +
+    '<span class="status-chip st-' + d.tone + '">' + esc(d.state) + '</span></div>'
+  ).join('') + '</div>' +
+
+  '<div class="px" style="display:flex; flex-direction:column; gap:10px">' +
+  '<button type="button" class="btn btn-outline btn-block" id="upload-btn">📎 新しい版をアップロード</button>' +
+  '<button type="button" class="btn btn-ghost btn-block btn-sm" id="import-btn">🏫 新我学堂で作成した書類を取り込む（同意制）</button>' +
+  '</div>' +
+
+  '<h2 class="sec-h">PR動画（任意）</h2>' +
+  (flagVideo && flagVideo.state === 'off'
+    ? '<div class="card-sec"><div style="display:flex; align-items:center; gap:10px; margin-bottom:8px">🎦 <b>PR動画</b>' +
+      '<span class="status-chip st-muted" style="margin-left:auto">機能準備中</span></div>' +
+      '<p class="desc" style="font-size:12.5px; color:var(--text-sub)">PR動画の機能は現在準備中です（機能スイッチ pr_video: 無効）。有効になると、60〜90秒の自己紹介動画を撮影・確認・取下げでき、あなたが同意した企業だけがストリーミングで視聴できます。</p>' +
+      '<p class="company-note" style="margin-top:8px">PR動画は任意です。提出しなくても紹介で不利益はありません。SNSや一般公開ページに掲載されることはありません。</p></div>'
+    : '') +
+
+  '<div class="alert alert-info">同じ書類を株式会社パートナーと新我学堂へ二重に提出する必要はありません。どちらかにある書類は、あなたが版を選んで同意すれば、もう一方でも使えます（自動では共有されません）。</div>';
+
+qs('#upload-btn').addEventListener('click', () => showToast('モックのためアップロードは省略されます', 'file'));
+qs('#import-btn').addEventListener('click', () => openDialog(
+  '<div class="gate"><div class="gate-icon">' + icon('file') + '</div>' +
+  '<h3>新我学堂からの取込み</h3>' +
+  '<p style="text-align:left">新我学堂で作成した履歴書・PR動画がある場合、本人確認のうえで、あなたが選んだ版だけをこのサイトへ取り込めます。取り込んだ版は「候補版」となり、担当者の確認後に使用できます。</p>' +
+  '<button type="button" class="btn btn-primary btn-block" onclick="closeOverlay()">閉じる</button></div>'
+));
+</script>
+</body>
+</html>

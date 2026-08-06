@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ホーム｜パートナー求職会員サイト（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="shell">
+
+  <header class="topbar">
+    <a class="brand" href="home.html">
+      <span class="brand-mark">🤝</span>
+      <span>
+        <span class="brand-name" data-i18n="mhome.title"></span>
+        <span class="brand-sub" data-i18n="app.sub"></span>
+      </span>
+    </a>
+    <div class="spacer"></div>
+    <button type="button" class="lang-pill" id="lang-toggle"></button>
+  </header>
+
+  <div id="content"></div>
+
+  <footer class="footer"><span data-i18n="footer.copy"></span><br><span data-i18n="footer.mock"></span></footer>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+initPage({
+  chrome: 'member', tab: 'home', lang: true,
+  guard: { as: 'member_verified', allowed: ['member_pre', 'member_verified'] }
+});
+
+function render() {
+  applyI18n();
+  const m = currentMember() || MEMBERS.find(x => x.id === 'm02');
+  const pre = m.identity !== 'verified';
+
+  /* 「次に行うこと」(1件だけ表示) */
+  const nx = pre
+    ? { title: t('mhome.next.m01.title'), desc: t('mhome.next.m01.desc'), cta: t('mhome.next.m01.cta'), href: 'readiness.html' }
+    : { title: t('mhome.next.m02.title'), desc: t('mhome.next.m02.desc'), cta: t('mhome.next.m02.cta'), href: 'proposal.html?id=p01' };
+
+  /* 資格バッジ */
+  const badges = [];
+  if (m.visa) badges.push(m.visa.split('（')[0]);
+  if (m.jlpt && m.jlpt.indexOf('N') === 0) badges.push('JLPT ' + m.jlpt.split(' ')[0]);
+  if (m.intern) badges.push('技能実習2号修了');
+  if (!m.email) badges.push('📱 ' + (getLang() === 'zh' ? '无邮箱会员' : 'メールなし会員'));
+
+  const menu = [
+    ['profile.html', '🪪', 'mhome.menu.profile'],
+    ['residence.html', '🛂', 'mhome.menu.residence'],
+    ['skills.html', '🎓', 'mhome.menu.skills'],
+    ['work-history.html', '🏭', 'mhome.menu.work'],
+    ['preferences.html', '🎯', 'mhome.menu.prefs'],
+    ['documents.html', '📄', 'mhome.menu.docs'],
+    ['readiness.html', '✅', 'mhome.menu.readiness'],
+    ['proposals.html', '💼', 'mhome.menu.proposals'],
+    ['selection.html', '🗂️', 'mhome.menu.selection'],
+    ['learning.html', '📚', 'mhome.menu.learning'],
+    ['notices.html', '🔔', 'mhome.menu.notices'],
+    ['support.html', '💬', 'mhome.menu.support'],
+    ['consents.html', '🖋️', 'mhome.menu.consents'],
+    ['account.html', '⚙️', 'mhome.menu.account']
+  ];
+
+  qs('#content').innerHTML =
+    /* プロフィールカード */
+    '<div class="profile-card"><div class="profile-row">' +
+    '<div class="avatar">' + esc(m.avatar) + '</div>' +
+    '<div><div class="profile-name">' + esc(m.name) + '</div>' +
+    '<div class="profile-id">' + esc(m.pinyin) + '｜' + esc(t('mhome.memberNo')) + ' ' + esc(m.no) + '</div></div></div>' +
+    '<div class="qual-badges">' + badges.map(b => '<span class="qual-badge">' + esc(b) + '</span>').join('') + '</div></div>' +
+
+    /* 次に行うこと */
+    '<div class="next-card reveal"><div class="nx-label">📌 ' + esc(t('mhome.next')) + '</div>' +
+    '<h2>' + esc(nx.title) + '</h2><p>' + esc(nx.desc) + '</p>' +
+    '<a class="btn btn-primary btn-block" href="' + nx.href + '">' + esc(nx.cta) + '</a></div>' +
+
+    /* 本人確認前の注意 */
+    (pre ? '<div class="alert alert-info">' + esc(t('mhome.preNote')) + '</div>' : '') +
+
+    /* 5状態軸 */
+    '<h2 class="sec-h">' + esc(t('mhome.axisTitle')) + '</h2>' +
+    '<div class="axis-chips reveal">' +
+    ['membership', 'identity', 'readiness', 'employment', 'education'].map(ax => axisChip(ax, m[ax])).join('') +
+    '</div>' +
+
+    /* メニュー */
+    '<h2 class="sec-h">' + esc(t('mhome.menuTitle')) + '</h2>' +
+    '<div class="menu-card reveal">' + menu.map(it =>
+      '<a class="menu-item" href="' + it[0] + '">' +
+      '<span class="m-icon" style="font-size:16px">' + it[1] + '</span>' +
+      '<span class="m-main">' + esc(t(it[2])) + '</span>' + icon('chev', 'chev') + '</a>'
+    ).join('') + '</div>';
+
+  initReveal();
+}
+window.onLangChange = render;
+render();
+</script>
+</body>
+</html>

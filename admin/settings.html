@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>権限・機能スイッチ・監査｜パートナー管理（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="admin-root">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-page" id="page"></div>
+  </main>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script>
+initAdmin({ nav: 'settings.html' });
+
+const ROLES_DEF = [
+  ['パートナー担当者', '担当会員、求人作成、提案、相談、面接調整', '権限外会員・大量出力・役割変更'],
+  ['パートナー承認者', '求人・重要共有・重要配信の承認', '不要な秘密情報'],
+  ['システム管理者', '設定、権限、監査、障害対応', '業務目的のない個人情報閲覧'],
+  ['監査担当', '操作・承認・共有履歴の読み取り', 'ファイル原本の不要な閲覧'],
+  ['新我学堂担当者', '割当済み・同意済み会員の限定情報', '求人・選考・相談・身分証・他会員'],
+  ['企業ゲスト', '自分宛てに発行された候補者資料', '他案件・他候補者・社内管理情報']
+];
+
+qs('#page').innerHTML =
+  '<div class="admin-page-head"><div><h1>🧯 権限・機能スイッチ・監査</h1>' +
+  '<p class="admin-page-desc">機能スイッチはUIを隠すだけでなくサーバー側処理とAPIも止めます。変更には理由・申請者・承認者・日時・対象地域・戻し方の記録が必要です。</p></div></div>' +
+
+  '<div class="admin-panel"><h2>役割と権限</h2>' +
+  '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
+  '<th>役割</th><th>主な権限</th><th>見てはいけない情報</th>' +
+  '</tr></thead><tbody>' +
+  ROLES_DEF.map(r =>
+    '<tr class="admin-row"><td class="nowrap"><b>' + esc(r[0]) + '</b></td>' +
+    '<td><span style="font-size:12.5px">' + esc(r[1]) + '</span></td>' +
+    '<td><span style="font-size:12.5px; color:var(--text-sub)">' + esc(r[2]) + '</span></td></tr>'
+  ).join('') + '</tbody></table></div>' +
+  '<p class="admin-hint" style="margin-top:8px">二者承認の対象: 大量の個人情報出力／役割・権限の変更／大量削除・強制削除／高リスク機能スイッチの有効化／重要な求人条件の承認／誤送信後の例外処理。スタッフと学堂担当者には多要素認証を要求します。</p></div>' +
+
+  '<div class="admin-panel"><h2>機能スイッチ（' + FLAGS.length + '件）</h2>' +
+  '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
+  '<th>機能</th><th>スイッチID</th><th>状態</th><th>備考</th><th></th>' +
+  '</tr></thead><tbody>' +
+  FLAGS.map(f =>
+    '<tr class="admin-row"><td><b>' + esc(f.name) + '</b></td>' +
+    '<td class="nowrap"><code style="font-size:11.5px; background:#F1F2F5; padding:2px 6px; border-radius:5px">' + esc(f.id) + '</code></td>' +
+    '<td>' + (f.state === 'on' ? aBadge('有効', 'good') : aBadge('無効', 'off')) + '</td>' +
+    '<td><span style="font-size:12px; color:var(--text-sub)">' + esc(f.note) + '</span></td>' +
+    '<td><button type="button" class="btn btn-ghost btn-sm" data-flag="' + f.id + '">' + (f.state === 'on' ? '無効化を申請' : '有効化を申請') + '</button></td></tr>'
+  ).join('') + '</tbody></table></div></div>' +
+
+  '<div class="admin-panel"><h2>監査ログ（' + AUDIT.length + '件・追記専用）</h2>' +
+  '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
+  '<th>日時</th><th>実行者</th><th>操作</th><th>対象</th>' +
+  '</tr></thead><tbody>' +
+  AUDIT.map(a =>
+    '<tr class="admin-row"><td class="nowrap">' + esc(a.at) + '</td>' +
+    '<td class="nowrap">' + esc(a.actor) + '</td>' +
+    '<td>' + esc(a.action) + '</td>' +
+    '<td><span style="font-size:12px">' + esc(a.target) + '</span></td></tr>'
+  ).join('') + '</tbody></table></div>' +
+  '<p class="admin-hint" style="margin-top:8px">監査ログにパスワード・身分証の全文などは記録されません。ログは業務データの削除と分離して保全されます。</p></div>';
+
+qsa('[data-flag]').forEach(b => b.addEventListener('click', () => {
+  const f = FLAGS.find(x => x.id === b.dataset.flag);
+  openDialog(
+    '<div class="gate"><div class="gate-icon">' + icon('settings') + '</div>' +
+    '<h3>' + esc(f.name) + ' の変更申請</h3>' +
+    '<p style="text-align:left">機能スイッチの変更には次の記録が必要です。<br><br>・変更理由<br>・申請者と承認者（二者承認）<br>・対象地域（例: 中国側のみ停止）<br>・戻し方（ロールバック手順）<br><br>変更はUIだけでなくサーバー側処理・APIにも適用されます。</p>' +
+    '<button type="button" class="btn btn-primary btn-block" onclick="closeOverlay();showToast(\'変更申請を記録しました（承認者の確認待ち・モック）\',\'check\')">申請する（モック）</button>' +
+    '<button type="button" class="btn btn-ghost btn-block btn-sm" onclick="closeOverlay()">キャンセル</button></div>'
+  );
+}));
+</script>
+</body>
+</html>

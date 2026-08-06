@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>保存・削除｜パートナー管理（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="admin-root">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-page" id="page"></div>
+  </main>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script>
+initAdmin({ nav: 'retention.html' });
+
+qs('#page').innerHTML =
+  '<div class="admin-page-head"><div><h1>🗄️ 保存・削除</h1>' +
+  '<p class="admin-page-desc">保存期間は一律にせず、情報の種類ごとに設定します。年数はコードに直書きせず、専門家確認後に設定テーブルへ登録します。</p></div></div>' +
+
+  '<div class="admin-panel"><h2>保存期間の区分（年数は確定待ち）</h2>' +
+  '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
+  '<th>区分</th><th>保存期間</th><th>法的保留</th>' +
+  '</tr></thead><tbody>' +
+  RETENTION.map(r =>
+    '<tr class="admin-row"><td><b>' + esc(r.kind) + '</b></td>' +
+    '<td>' + aBadge(r.period, 'warn') + '</td>' +
+    '<td><span style="font-size:12px">' + esc(r.hold) + '</span></td></tr>'
+  ).join('') + '</tbody></table></div></div>' +
+
+  '<div class="admin-panel"><h2>削除ジョブ</h2>' +
+  '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
+  '<th>対象</th><th>申請日</th><th>状態</th><th>備考</th><th></th>' +
+  '</tr></thead><tbody>' +
+  DELETION_JOBS.map(d =>
+    '<tr class="admin-row"><td><b>' + esc(d.target) + '</b></td>' +
+    '<td class="nowrap">' + esc(d.requestedAt) + '</td>' +
+    '<td>' + aBadge(d.status, 'warn') + '</td>' +
+    '<td><span style="font-size:12px">' + esc(d.note) + '</span></td>' +
+    '<td><button type="button" class="btn btn-outline btn-sm" onclick="mockAction(\'大量削除・強制削除は二者承認が必要です（モック）\')">実行申請</button></td></tr>'
+  ).join('') + '</tbody></table></div>' +
+  '<p class="admin-hint" style="margin-top:8px">期限到来・法的保留・削除実行・削除失敗・確認者はすべて記録されます。監査ログは業務データの削除と分離して保全されます。</p></div>' +
+
+  '<div class="alert alert-warn">🔒 大量削除・強制削除は二者承認の対象です。退会会員のデータも、法令・契約上の保存義務がある区分は期間満了まで保持されます。</div>';
+</script>
+</body>
+</html>

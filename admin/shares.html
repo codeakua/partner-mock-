@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>企業共有リンク｜パートナー管理（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="admin-root">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-page" id="page"></div>
+  </main>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script>
+initAdmin({ nav: 'shares.html' });
+
+qs('#page').innerHTML =
+  '<div class="admin-page-head"><div><h1>🔗 企業共有リンク</h1>' +
+  '<p class="admin-page-desc">企業アカウントは発行せず、指名された企業メールアドレスへ期限付き共有を発行します。受信者ごとに認証（6桁コード）とアクセス記録が分かれます。</p></div>' +
+  '<div class="admin-head-actions"><button type="button" class="btn btn-primary" id="new-share">＋ 共有リンクを発行</button></div></div>' +
+
+  SHARES.map(s => {
+    const m = memberOf(s.memberId); const co = companyOf(s.companyId);
+    const active = s.status === 'active';
+    return '<div class="admin-panel"><h2>' + s.id + ': ' + esc(m.name) + ' → ' + esc(co.name) + '　' +
+      aBadge(active ? '共有中（期限 ' + s.expiry + '・' + s.days + '日間）' : '期限終了（' + s.expiry + '）', active ? 'good' : 'off') + '</h2>' +
+      '<div class="admin-detail-grid" style="margin-bottom:12px">' +
+      '<div><h4>同意・資料</h4><dl>' +
+      '<dt>本人同意</dt><dd>' + esc(s.consentAt) + '（企業・目的・資料版・期間を特定）</dd>' +
+      '<dt>資料</dt><dd>' + s.materials.map(esc).join('<br>') + '</dd></dl></div>' +
+      '<div><h4>設定</h4><dl>' +
+      '<dt>発行日</dt><dd>' + esc(s.issuedAt) + '</dd>' +
+      '<dt>期限</dt><dd>' + s.days + '日（7/14/30日から選択・延長可）</dd>' +
+      '<dt>閲覧時間</dt><dd>期間中は24時間閲覧可</dd></dl></div>' +
+      '<div><h4>操作</h4>' +
+      (active
+        ? '<button type="button" class="btn btn-outline btn-sm" onclick="mockAction(\'延長を記録しました（モック）\')">期限を延長</button> ' +
+          '<button type="button" class="btn btn-ghost btn-sm" style="color:var(--danger)" data-stop="' + s.id + '">即時停止</button>' +
+          '<p class="admin-hint" style="margin-top:6px">即時停止は本人の同意撤回・誤送信・セキュリティ事故・法令上の必要がある場合のみ。</p>'
+        : '<span style="font-size:12px; color:var(--text-sub)">新規アクセスは停止済み</span>') +
+      '</div></div>' +
+      '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
+      '<th>宛先（受信者ごとに認証・記録が分離）</th><th>メール確認</th><th>閲覧</th><th>DL</th><th>最終アクセス</th>' +
+      '</tr></thead><tbody>' +
+      s.recipients.map(r =>
+        '<tr><td><b>' + esc(r.name) + '</b><span class="admin-cell-sub">' + esc(r.email) + '</span></td>' +
+        '<td>' + (r.verified ? aBadge('認証済み ' + r.verified, 'good') : aBadge('未アクセス', 'off')) + '</td>' +
+        '<td class="admin-num">' + r.views + '回</td>' +
+        '<td class="admin-num">' + r.downloads + '回</td>' +
+        '<td class="nowrap">' + esc(r.lastAccess || '—') + '</td></tr>'
+      ).join('') + '</tbody></table></div></div>';
+  }).join('') +
+
+  '<div class="alert alert-warn">📌 ダウンロード済みのファイルは技術的に回収できません（本人・企業の双方に画面で明示しています）。PR動画はストリーミング再生が基本です。履歴書等の閲覧・DLは受信者単位で監査ログに記録されます。</div>';
+
+qs('#new-share').addEventListener('click', () => openDialog(
+  '<div class="gate"><div class="gate-icon">' + icon('lock') + '</div>' +
+  '<h3>発行には本人同意が必要です</h3>' +
+  '<p style="text-align:left">共有リンクは、本人が「企業・目的・資料の版・期間」を特定して同意した場合にだけ発行できます。興味表明（希望する回答）と、データ提供への同意は別の記録です。<br><br>モックでは同意取得フローは省略しています。</p>' +
+  '<button type="button" class="btn btn-primary btn-block" onclick="closeOverlay()">閉じる</button></div>'
+));
+qsa('[data-stop]').forEach(b => b.addEventListener('click', () => openDialog(
+  '<div class="gate"><div class="gate-icon">' + icon('alert') + '</div><h3>即時停止の確認</h3>' +
+  '<p style="text-align:left">停止理由（同意撤回／誤送信／セキュリティ事故／法令上の必要）の記録が必須です。通常運用での恣意的な途中停止はできません。</p>' +
+  '<button type="button" class="btn btn-danger-soft btn-block" onclick="closeOverlay();showToast(\'停止しました（モック・理由記録済み）\',\'check\')">理由を記録して停止</button>' +
+  '<button type="button" class="btn btn-ghost btn-block btn-sm" onclick="closeOverlay()">キャンセル</button></div>'
+)));
+</script>
+</body>
+</html>

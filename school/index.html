@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>新我学堂担当者用画面｜パートナー求職会員Webシステム（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="shell">
+  <div class="ext-ribbon">🏫 新我学堂（日中交流センター有限会社）担当者用の限定画面です</div>
+
+  <div id="content"></div>
+
+  <footer class="footer">パートナー求職会員Webシステム（株式会社パートナー）<br>このサイトはモック（画面見本）です</footer>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+initPage({
+  chrome: 'external', lang: false,
+  guard: { as: 'school', allowed: ['school'] }
+});
+
+/* 表示できるのは「本人同意済み かつ 割当済み」の会員のみ */
+const visible = EDUCATION.filter(e => e.status === 'shared' || e.status === 'learning');
+
+qs('#content').innerHTML =
+  '<div class="page-head"><h1>🏫 受講者の管理（限定画面）</h1>' +
+  '<p class="sub">表示されるのは、ご本人が情報共有に同意し、貴校に割り当てられた会員だけです。求人・選考・相談・身分証の情報は表示されません。</p></div>' +
+
+  '<div class="alert alert-warn" style="margin-top:4px">この画面の機能スイッチ（education_staff_portal）は本番では初期無効です。モックでは画面イメージ確認のため表示しています。</div>' +
+
+  visible.map(e => {
+    const m = memberOf(e.memberId);
+    return '<div class="card-sec">' +
+      '<div style="display:flex; align-items:center; gap:12px; margin-bottom:10px">' +
+      '<div class="avatar" style="background:var(--primary-soft); border-color:var(--primary-soft); color:var(--primary)">' + esc(m.avatar) + '</div>' +
+      '<div><b style="font-size:15px">' + esc(m.name) + '</b><span style="font-size:12px; color:var(--text-sub)">（' + esc(m.pinyin) + '）</span>' +
+      '<div class="job-meta">外部連携ID: ' + esc((e.sharedItems || []).find(x => x.indexOf('EX-') >= 0) || 'EX-****') + '｜' + stateChip('education', e.status) + '</div></div></div>' +
+
+      '<h2 style="font-size:13px; margin-bottom:8px">共有されている項目</h2>' +
+      '<div class="job-tags" style="margin-bottom:12px">' + (e.sharedItems || []).map(x => '<span class="badge-soft">' + esc(x) + '</span>').join('') + '</div>' +
+
+      (e.snapshot
+        ? '<h2 style="font-size:13px; margin-bottom:6px">学習状況（貴校からの更新内容）</h2><dl>' +
+          '<div class="info-row"><dt>出席</dt><dd>' + esc(e.snapshot.attendance) + '</dd></div>' +
+          '<div class="info-row"><dt>期間</dt><dd>' + esc(e.snapshot.period) + '</dd></div>' +
+          '<div class="info-row"><dt>テスト</dt><dd>' + esc(e.snapshot.tests) + '</dd></div>' +
+          '<div class="info-row"><dt>最終更新</dt><dd>' + esc(e.snapshot.updatedAt) + '（' + esc(e.snapshot.version) + '）</dd></div></dl>'
+        : '<p class="company-note">学習状況はまだ登録されていません。</p>') +
+
+      '<div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap">' +
+      '<button type="button" class="btn btn-outline btn-sm" onclick="showToast(\'学習状況の更新を記録しました（モック）\',\'check\')">📖 学習状況を更新</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" onclick="showToast(\'候補版として登録し、パートナーへ確認依頼しました（モック）\',\'file\')">📄 履歴書の候補版を登録</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-dl>⬇️ 本人選択済み書類のDL</button>' +
+      '</div></div>';
+  }).join('') +
+
+  '<div class="card-sec"><h2>🗑️ 削除確認タスク</h2>' +
+  '<p class="desc" style="font-size:12.5px">受講が終了した会員のローカル保存データ（編集用にダウンロードした書類など）の削除確認をお願いします。</p>' +
+  '<div class="file-row" style="padding:12px 0 2px"><div class="f-icon">🗂️</div>' +
+  '<div class="f-main"><div class="f-name">（現在、対象はありません）</div></div></div></div>' +
+
+  '<div class="note-box">閲覧できない情報: 求人・選考・相談の内容、在留カード・旅券、他の会員の情報。ダウンロード操作はすべて記録されます。端末内のデータ削除はシステムで完全保証できないため、運用・契約のルールに沿ってご対応ください。</div>';
+
+qsa('[data-dl]').forEach(b => b.addEventListener('click', () => openDialog(
+  '<div class="gate"><div class="gate-icon">' + icon('download') + '</div>' +
+  '<h3>書類のダウンロード</h3>' +
+  '<p style="text-align:left">ご本人が「編集目的での共有」を選択した書類だけをダウンロードできます。ダウンロードは記録され、受講終了時に削除確認タスクが作成されます。</p>' +
+  '<button type="button" class="btn btn-primary btn-block" onclick="closeOverlay();showToast(\'ダウンロードを記録しました（モック）\',\'check\')">ダウンロード（モック）</button>' +
+  '<button type="button" class="btn btn-ghost btn-block btn-sm" onclick="closeOverlay()">キャンセル</button></div>'
+)));
+</script>
+</body>
+</html>

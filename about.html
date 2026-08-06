@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>パートナー求職会員とは｜パートナー求職会員サイト（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="shell">
+
+  <header class="topbar">
+    <a class="icon-btn" href="index.html" id="back-btn" aria-label="戻る"></a>
+    <div class="topbar-title">パートナー求職会員とは</div>
+    <div class="spacer"></div>
+  </header>
+
+  <div class="page-head">
+    <h1>🤝 パートナー求職会員とは</h1>
+    <p class="sub">株式会社パートナーの求職会員制度です。公開求人を検索するサイトではなく、あなたと株式会社パートナーの継続的な窓口として、教育・求職書類・企業紹介へあなたをつなぎます。</p>
+  </div>
+
+  <div class="card-sec reveal">
+    <h2>だれでも登録できます</h2>
+    <ul class="duty-list">
+      <li><span class="icon" style="color:var(--primary)">✓</span>日本在住の方も、中国在住の方も直接申し込めます</li>
+      <li><span class="icon" style="color:var(--primary)">✓</span>メールアドレスがなくても登録できます（会員番号でログイン）</li>
+      <li><span class="icon" style="color:var(--primary)">✓</span>招待コードは不要です</li>
+      <li><span class="icon" style="color:var(--primary)">✓</span>資格の取得前でも登録できます</li>
+    </ul>
+    <p class="company-note">友人・知人からの自然な紹介を妨げませんが、紹介者に報酬や審査上の優遇はありません。紹介者情報は任意で、入会可否・紹介順序に影響しません。</p>
+  </div>
+
+  <div class="card-sec reveal">
+    <h2>会員になると</h2>
+    <ul class="duty-list">
+      <li><span class="icon">📋</span>資格・書類・紹介準備・選考状況をひとつの画面で確認できます</li>
+      <li><span class="icon">💼</span>担当者があなたに合わせて求人を個別に提案します（回答はあなたが決めます）</li>
+      <li><span class="icon">🔁</span>履歴書・PR動画は一度作れば、同意のうえで必要な先に再利用できます</li>
+      <li><span class="icon">💬</span>就職の相談や、金銭要求の通報ができます</li>
+      <li><span class="icon">📚</span>希望する方には外部の教育サービス「新我学堂」をご案内します（任意）</li>
+    </ul>
+  </div>
+
+  <h2 class="sec-h">あなたの状態は5つの軸で管理されます</h2>
+  <p class="support-desc">「会員かどうか」だけでなく、次の5つを別々に確認できるので、いま何が済んでいて次に何が必要かが分かります。</p>
+  <div class="card-sec reveal">
+    <div class="checklist" id="axis-demo"></div>
+    <p class="company-note" style="margin-top:12px">▲ 表示例（本人確認済み・提案可能な会員の場合）</p>
+  </div>
+
+  <h2 class="sec-h">本人確認の前とあと</h2>
+  <div class="card-sec reveal">
+    <h2 style="font-size:13.5px">本人確認前でもできること</h2>
+    <div class="job-tags" style="margin-bottom:14px">
+      <span class="badge-soft">プロフィール入力</span>
+      <span class="badge-soft">書類のアップロード</span>
+      <span class="badge-soft">一般相談</span>
+      <span class="badge-soft">学校案内の希望</span>
+    </div>
+    <h2 style="font-size:13.5px">本人確認後にできること</h2>
+    <div class="job-tags">
+      <span class="badge-soft">求人の個別提案を受け取る</span>
+      <span class="badge-soft">企業への資料共有（同意制）</span>
+      <span class="badge-soft">面接の設定</span>
+    </div>
+    <p class="company-note" style="margin-top:12px">本人確認は、担当者とのWeChatビデオ通話で行います（Zoom・対面も可）。</p>
+  </div>
+
+  <div class="px" style="padding-top:8px">
+    <a class="btn btn-primary btn-block" href="register.html">✨ 無料で会員登録</a>
+  </div>
+
+  <footer class="footer">© 2026 株式会社パートナー<br>このサイトはモック（画面見本）です</footer>
+</div>
+
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+initPage({ chrome: 'public', lang: false });
+qs('#back-btn').innerHTML = icon('back');
+
+/* 5状態軸の表示例（m02の状態） */
+const m = MEMBERS.find(x => x.id === 'm02');
+qs('#axis-demo').innerHTML = ['membership', 'identity', 'readiness', 'employment', 'education'].map(ax =>
+  '<div class="check-item"><div class="check-body" style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
+  '<span class="check-title">' + esc(pick(STATE_DEFS[ax].label)) + '</span>' + stateChip(ax, m[ax]) + '</div></div>'
+).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>同意・共有履歴｜パートナー求職会員サイト（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="shell">
+
+  <header class="topbar">
+    <a class="icon-btn" href="home.html" id="back-btn" aria-label="戻る"></a>
+    <div class="topbar-title">同意・共有履歴</div>
+    <div class="spacer"></div>
+  </header>
+
+  <div id="content"></div>
+
+  <footer class="footer">© 2026 株式会社パートナー<br>このサイトはモック（画面見本）です</footer>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+initPage({
+  chrome: 'member', tab: 'home', lang: false,
+  guard: { as: 'member_verified', allowed: ['member_pre', 'member_verified'] }
+});
+qs('#back-btn').innerHTML = icon('back');
+
+const m = currentMember() || MEMBERS.find(x => x.id === 'm02');
+const myConsents = CONSENTS.filter(c => c.memberId === m.id);
+const myShares = SHARES.filter(s => s.memberId === m.id);
+
+qs('#content').innerHTML =
+  '<div class="page-head"><h1>🖋️ 同意・共有履歴</h1>' +
+  '<p class="sub">同意は目的ごとに分かれています。何に・いつ・どの版で同意したかを確認でき、いつでも撤回できます。</p></div>' +
+
+  '<h2 class="sec-h">同意の状況</h2>' +
+  '<div class="menu-card">' +
+  myConsents.map(c => {
+    const active = c.status === 'active';
+    return '<div class="file-row"><div class="f-icon">' + (active ? '✅' : '➖') + '</div>' +
+      '<div class="f-main"><div class="f-name">' + esc(c.purpose) + '</div>' +
+      '<div class="f-meta">' + (active ? '版 ' + esc(c.version) + '（' + esc(c.lang) + '）｜' + esc(c.at) : esc(c.detail || '未同意')) + '</div>' +
+      (c.detail && active ? '<div class="f-meta">' + esc(c.detail) + '</div>' : '') + '</div>' +
+      (active
+        ? '<button type="button" class="btn btn-ghost btn-sm" data-wd="' + c.id + '" style="height:34px; padding:0 10px; font-size:11.5px; color:var(--danger)">撤回</button>'
+        : '<span class="status-chip st-muted">未同意</span>') +
+      '</div>';
+  }).join('') + '</div>' +
+
+  '<h2 class="sec-h">企業への共有</h2>' +
+  (myShares.length
+    ? myShares.map(s => {
+        const co = companyOf(s.companyId);
+        const active = s.status === 'active';
+        return '<div class="card-sec"><h2>🔗 ' + esc(co.name) + ' への共有' +
+          '<span class="status-chip ' + (active ? 'st-ok' : 'st-muted') + '" style="margin-left:auto">' + (active ? '共有中' : '期限終了') + '</span></h2>' +
+          '<dl>' +
+          '<div class="info-row"><dt>同意日</dt><dd>' + esc(fmtDate(s.consentAt)) + '</dd></div>' +
+          '<div class="info-row"><dt>共有資料</dt><dd>' + s.materials.map(esc).join('<br>') + '</dd></div>' +
+          '<div class="info-row"><dt>有効期限</dt><dd>' + esc(fmtDate(s.expiry)) + '（' + s.days + '日間）</dd></div>' +
+          '<div class="info-row"><dt>閲覧状況</dt><dd>' +
+          s.recipients.map(r => esc(r.name) + ': ' + (r.verified ? '閲覧' + r.views + '回・DL' + r.downloads + '回' : '未閲覧')).join('<br>') +
+          '</dd></div></dl>' +
+          (active ? '<div style="margin-top:10px"><button type="button" class="btn btn-ghost btn-sm" data-stop="' + s.id + '" style="color:var(--danger)">この共有の同意を撤回する</button></div>' : '') +
+          '</div>';
+      }).join('')
+    : '<div class="empty" style="padding:40px 30px"><div class="e-emoji">🔗</div><p>企業への共有はまだありません。</p></div>') +
+
+  '<div class="alert alert-warn">共有を撤回すると、企業側の新しい閲覧は止まります。ただし、<b>すでにダウンロードされたファイルを技術的に回収することはできません。</b>共有に同意する前に、内容と期間をよくご確認ください。</div>';
+
+qsa('[data-wd],[data-stop]').forEach(b => b.addEventListener('click', () => openDialog(
+  '<div class="gate"><div class="gate-icon">' + icon('x') + '</div><h3>同意の撤回</h3>' +
+  '<p style="text-align:left">撤回すると、この目的での新しい利用・共有は止まります。進行中の提案・選考がある場合は、担当者があなたの希望を確認して対応します。</p>' +
+  '<button type="button" class="btn btn-danger-soft btn-block" onclick="closeOverlay();showToast(\'撤回を記録しました（モック）\',\'check\')">撤回する（モック）</button>' +
+  '<button type="button" class="btn btn-ghost btn-block btn-sm" onclick="closeOverlay()">やめておく</button></div>'
+)));
+</script>
+</body>
+</html>

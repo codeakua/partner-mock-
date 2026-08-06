@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>候補者資料（企業様用）｜パートナー求職会員Webシステム（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="shell">
+  <div class="ext-ribbon">🏢 求人企業様用の限定画面です（宛先: s.suzuki@example.co.jp）</div>
+
+  <div id="content"></div>
+
+  <footer class="footer">株式会社パートナー<br>このサイトはモック（画面見本）です</footer>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+initPage({
+  chrome: 'external', lang: false,
+  guard: { as: 'company', allowed: ['company'] }
+});
+
+const s = SHARES[0];
+const m = memberOf(s.memberId);
+const job = jobOf(s.jobId);
+
+qs('#content').innerHTML =
+  '<div class="page-head"><h1>📁 候補者資料</h1>' +
+  '<p class="sub">案件: ' + esc(job.title.ja) + '（貴社求人）に関する候補者のご紹介資料です。</p></div>' +
+
+  '<div class="card-sec" style="margin-top:4px">' +
+  '<div style="display:flex; align-items:center; gap:12px">' +
+  '<div class="avatar" style="background:var(--primary-soft); border-color:var(--primary-soft); color:var(--primary)">' + esc(m.avatar) + '</div>' +
+  '<div><b style="font-size:16px">' + esc(m.name) + '</b><span style="font-size:12px; color:var(--text-sub)">（' + esc(m.pinyin) + '）</span>' +
+  '<div class="job-meta">特定技能1号（飲食料品製造業）｜JLPT N4｜技能実習2号良好修了</div></div></div>' +
+  '<div class="job-tags" style="margin-top:10px"><span class="deadline-chip is-ok">' + icon('clock') + '閲覧期限: ' + esc(fmtDate(s.expiry)) + ' まで</span>' +
+  '<span class="badge-soft">期間中は24時間閲覧可</span></div></div>' +
+
+  '<h2 class="sec-h">資料（PDF）</h2>' +
+  '<div class="menu-card">' +
+  s.materials.map(mt =>
+    '<div class="file-row"><div class="f-icon">📄</div>' +
+    '<div class="f-main"><div class="f-name">' + esc(mt) + '</div><div class="f-meta">PDF・閲覧とダウンロードが可能です</div></div>' +
+    '<div class="admin-row-actions" style="display:flex; gap:6px">' +
+    '<button type="button" class="btn btn-outline btn-sm" style="height:34px" data-view>' + icon('eye') + '閲覧</button>' +
+    '<button type="button" class="btn btn-ghost btn-sm" style="height:34px" data-dl>' + icon('download') + '</button>' +
+    '</div></div>'
+  ).join('') + '</div>' +
+
+  '<h2 class="sec-h">PR動画（ストリーミング）</h2>' +
+  '<div class="card-sec">' +
+  '<div style="aspect-ratio:16/9; background:#232530; border-radius:var(--r-md); display:grid; place-items:center; color:#fff; margin-bottom:10px">' +
+  '<div style="text-align:center"><div style="font-size:34px">▶️</div><div style="font-size:12px; opacity:.8">PR動画はストリーミング再生のみ（モックのため再生されません）</div></div></div>' +
+  '<p class="company-note">動画のダウンロードはできません。画面録画を技術的に完全に防ぐことはできないため、お取扱いにご注意ください。</p></div>' +
+
+  '<div class="alert alert-warn"><b>ご注意:</b> ダウンロードされたファイルは、共有停止後も技術的に回収できません。選考目的以外での利用・第三者への再提供はできません。閲覧・ダウンロードは宛先ごとに記録され、候補者本人にも共有状況が表示されます。</div>' +
+
+  '<div class="note-box">この画面は候補者本人の同意（企業・目的・資料版・期間を特定）に基づいて発行されています。同意が撤回された場合、新しい閲覧は停止されます。ご不明な点は株式会社パートナーの担当者までご連絡ください。</div>';
+
+qsa('[data-view]').forEach(b => b.addEventListener('click', () => showToast('閲覧を記録しました（モックのためPDFは開きません）', 'eye')));
+qsa('[data-dl]').forEach(b => b.addEventListener('click', () => openDialog(
+  '<div class="gate"><div class="gate-icon">' + icon('download') + '</div>' +
+  '<h3>ダウンロードの確認</h3>' +
+  '<p style="text-align:left">ダウンロードは記録され、候補者本人にも表示されます。ダウンロード済みのファイルは共有停止後も回収できません。よろしいですか？</p>' +
+  '<button type="button" class="btn btn-primary btn-block" onclick="closeOverlay();showToast(\'ダウンロードを記録しました（モック）\',\'check\')">ダウンロードする（モック）</button>' +
+  '<button type="button" class="btn btn-ghost btn-block btn-sm" onclick="closeOverlay()">キャンセル</button></div>'
+)));
+</script>
+</body>
+</html>

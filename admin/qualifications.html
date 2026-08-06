@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>資格・書類確認｜パートナー管理（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="admin-root">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-page" id="page"></div>
+  </main>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script>
+initAdmin({ nav: 'qualifications.html' });
+
+const queue = [
+  { member: 'm08', kind: '履歴書（候補版 v1）', from: '本人アップロード', at: '2026-08-05', state: '安全確認済み・内容確認待ち' },
+  { member: 'm03', kind: '技能評価試験 合格証（工業製品製造業）', from: '本人アップロード', at: '2026-08-04', state: '原本照合待ち' },
+  { member: 'm02', kind: '技能測定試験（宿泊）', from: '受験結果待ち', at: '2026-08-20 発表予定', state: '結果待ち' },
+  { member: 'm06', kind: '在留カード画像', from: '本人アップロード', at: '2026-08-03', state: '本人確認完了後に照合' }
+];
+
+qs('#page').innerHTML =
+  '<div class="admin-page-head"><div><h1>🔍 資格・書類確認</h1>' +
+  '<p class="admin-page-desc">受験状況（未受験〜合格・結果待ち）と証明書の確認状態を分けて管理します。アップロード直後のファイルは隔離され、安全確認後に利用可能になります。</p></div></div>' +
+
+  '<div class="admin-panel"><h2>確認キュー（' + queue.length + '件）</h2>' +
+  '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
+  '<th>会員</th><th>対象</th><th>取得元</th><th>日付</th><th>状態</th><th>操作</th>' +
+  '</tr></thead><tbody>' +
+  queue.map(x =>
+    '<tr class="admin-row"><td>' + memberCell(x.member) + '</td>' +
+    '<td><b>' + esc(x.kind) + '</b></td>' +
+    '<td>' + esc(x.from) + '</td>' +
+    '<td class="nowrap">' + esc(x.at) + '</td>' +
+    '<td>' + aBadge(x.state, x.state.indexOf('待ち') >= 0 ? 'warn' : 'on') + '</td>' +
+    '<td><div class="admin-row-actions">' +
+    '<button type="button" class="btn btn-primary btn-sm" onclick="mockAction(\'確認済みとして記録しました（モック）\')">確認済みにする</button>' +
+    '<button type="button" class="btn btn-ghost btn-sm" onclick="mockAction(\'差戻しを記録しました（モック）\')">差戻し</button>' +
+    '</div></td></tr>'
+  ).join('') + '</tbody></table></div></div>' +
+
+  '<div class="alert alert-info">💡 確認の記録には、確認者・確認日・根拠（原本/写し/公式サイト照会）が残ります。技能実習2号良好修了などの免除根拠も、証明状態とセットで管理します。</div>' +
+  '<div class="alert alert-warn">📌 日本語会話力は資格とは別に管理します。評価を付ける場合は、評価者・根拠・評価日を記録し、JLPT等へ機械的に換算しません。</div>';
+</script>
+</body>
+</html>

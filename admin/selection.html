@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>選考・手続｜パートナー管理（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="admin-root">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-page" id="page"></div>
+  </main>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script>
+initAdmin({ nav: 'selection.html' });
+
+const sel = SELECTIONS[0];
+const job = jobOf(sel.jobId);
+
+qs('#page').innerHTML =
+  '<div class="admin-page-head"><div><h1>🗓️ 面接・選考・内定・在留手続</h1>' +
+  '<p class="admin-page-desc">面接は原則Zoom。候補日・確定日時・URL・参加者・時差・リマインダーを管理し、会員には現在の段階と次の行動を表示します。</p></div></div>' +
+
+  '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
+  '<th>会員</th><th>求人</th><th>段階</th><th>次の予定</th><th>操作</th>' +
+  '</tr></thead><tbody>' +
+  '<tr class="admin-row"><td>' + memberCell('m02') + '</td>' +
+  '<td><b>' + esc(job.title.ja) + '</b><span class="admin-cell-sub">' + esc(companyOf(job.companyId).name) + '</span></td>' +
+  '<td>' + aBadge('Zoom面接（確定）', 'on') + '</td>' +
+  '<td class="nowrap">2026-08-12 10:00-10:45 JST<span class="admin-cell-sub">通訳: 佐藤同席</span></td>' +
+  '<td><div class="admin-row-actions"><button type="button" class="btn btn-outline btn-sm" onclick="mockAction()">日程変更</button><button type="button" class="btn btn-ghost btn-sm" onclick="mockAction(\'リマインドタスクを確認しました（モック）\')">リマインド</button></div></td></tr>' +
+  '<tr class="admin-row"><td>' + memberCell('m03') + '</td>' +
+  '<td><b>金属プレス加工オペレーター</b><span class="admin-cell-sub">サンプル金属工業株式会社</span></td>' +
+  '<td>' + aBadge('内定・条件確認中', 'good') + '</td>' +
+  '<td class="nowrap">雇用条件書の受領確認<span class="admin-cell-sub">期限 2026-08-07</span></td>' +
+  '<td><div class="admin-row-actions"><button type="button" class="btn btn-outline btn-sm" onclick="mockAction()">在留手続へ進める</button></div></td></tr>' +
+  '</tbody></table></div>' +
+
+  '<div class="admin-panel" style="margin-top:16px"><h2>選考ステージの記録（李 明さん × ラーメン店）</h2><div class="timeline" style="padding:4px 6px">' +
+  sel.steps.map(st =>
+    '<div class="tl-item ' + (st.state === 'done' ? 'done' : st.state === 'current' ? 'current' : '') + '">' +
+    '<div class="tl-dot">' + (st.state === 'done' ? icon('check') : st.state === 'current' ? icon('clock') : '') + '</div>' +
+    '<div class="tl-body"><div class="tl-title">' + esc(st.ja) + '</div>' +
+    '<div class="tl-meta">' + (st.date ? esc(st.date) : '未定') + (st.note ? '｜' + esc(st.note) : '') + '</div></div></div>'
+  ).join('') + '</div></div>' +
+
+  '<div class="alert alert-warn">📌 不採用の際は、標準理由区分と本人向け説明（担当者確認済み）を記録します。企業の生の評価メモ・差別的表現・社内限定コメントは会員に表示されません。AIは次の行動案を下書きできますが、採否・優先順位を自動決定しません。</div>';
+</script>
+</body>
+</html>

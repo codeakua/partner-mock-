@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>紹介準備判定｜パートナー管理（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="admin-root">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-page" id="page"></div>
+  </main>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script>
+initAdmin({ nav: 'readiness.html' });
+
+qs('#page').innerHTML =
+  '<div class="admin-page-head"><div><h1>✅ 紹介準備判定</h1>' +
+  '<p class="admin-page-desc">表示用の3段階（求人提案可能→在留手続準備完了→就労開始可能）とは別に、判定の根拠チェック項目を保持します。判定の変更は理由つきで記録されます。</p></div></div>' +
+
+  '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
+  '<th>会員</th><th>本人確認</th><th>紹介準備</th><th>主な未達・特記</th><th>操作</th>' +
+  '</tr></thead><tbody>' +
+  MEMBERS.map(m => {
+    const notes = m.checkNotes ? Object.values(m.checkNotes).slice(0, 1).join('') : '';
+    return '<tr class="admin-row"><td>' + memberCell(m.id) + '</td>' +
+      '<td>' + stateChip('identity', m.identity) + '</td>' +
+      '<td>' + stateChip('readiness', m.readiness) + '</td>' +
+      '<td style="max-width:340px"><span style="font-size:12px">' + esc(notes || '—') + '</span></td>' +
+      '<td>' + (m.check ? '<span class="admin-cell-link" data-check="' + m.id + '">根拠を確認</span>' : '<span style="color:var(--text-faint); font-size:12px">チェック未入力</span>') + '</td></tr>';
+  }).join('') + '</tbody></table></div>' +
+
+  '<div class="alert alert-info" style="margin-top:16px">📌 新我学堂の受講・修了、PR動画の有無は必須条件にしません。資格が結果待ちでも、未達条件と期限を明示すれば条件付き提案まで進められます（就労開始可能とは扱いません）。求人ごとの適合確認は提案作成時に行います。</div>';
+
+qsa('[data-check]').forEach(b => b.addEventListener('click', () => {
+  const m = memberOf(b.dataset.check);
+  const html = READINESS_STAGES.map(s => {
+    const checks = CHECKLISTS[s.id]; const my = (m.check && m.check[s.id]) || {};
+    return '<h4 style="font-size:12.5px; font-weight:900; margin:12px 0 6px">' + esc(s.ja) + '</h4>' +
+      checks.map(c => {
+        const st = my[c.id] || 'unmet';
+        const mark = st === 'met' ? '✅' : st === 'pending' ? '⏳' : st === 'na' ? '➖' : '⬜';
+        const note = (m.checkNotes && m.checkNotes[c.id]) || '';
+        return '<div style="display:flex; gap:8px; padding:4px 0; font-size:12.5px"><span>' + mark + '</span><span><b>' + esc(c.ja) + '</b>' +
+          (note ? '<span class="admin-cell-sub">' + esc(note) + '</span>' : '') + '</span></div>';
+      }).join('');
+  }).join('');
+  openDialog(
+    '<div style="text-align:left; max-height:70dvh; overflow-y:auto"><h3 style="font-size:16px; font-weight:900">' + esc(m.name) + 'さんの判定根拠</h3>' + html +
+    '<button type="button" class="btn btn-primary btn-block" style="margin-top:14px" onclick="closeOverlay()">閉じる</button></div>'
+  );
+}));
+</script>
+</body>
+</html>

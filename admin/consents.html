@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>同意・規約版｜パートナー管理（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="admin-root">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-page" id="page"></div>
+  </main>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script>
+initAdmin({ nav: 'consents.html' });
+
+const DOCS = [
+  { name: 'パートナー求職会員規約', ver: 'v1.0', langs: 'ja / zh', state: '有効', tone: 'good', note: '2026-07-01 施行' },
+  { name: '個人情報の利用', ver: 'v1.0', langs: 'ja / zh', state: '有効', tone: 'good', note: '2026-07-01 施行' },
+  { name: '個別求人提案への同意', ver: 'v1.0', langs: 'ja / zh', state: '有効', tone: 'good', note: '2026-07-01 施行' },
+  { name: '特定企業への資料共有（案件別）', ver: 'v1.0', langs: 'ja / zh', state: '有効', tone: 'good', note: '共有ごとに対象を特定して取得' },
+  { name: '新我学堂への案内・情報共有', ver: 'v1.0', langs: 'ja / zh', state: '有効', tone: 'good', note: '2026-07-15 施行' },
+  { name: 'PR動画利用', ver: 'v0.9', langs: 'ja / zh', state: '下書き（機能無効中）', tone: 'warn', note: '文面の法務確認待ち' },
+  { name: '公開体験談等の別用途', ver: '—', langs: '—', state: '未作成', tone: 'off', note: '運用開始時に作成' }
+];
+
+qs('#page').innerHTML =
+  '<div class="admin-page-head"><div><h1>🖋️ 同意・規約版</h1>' +
+  '<p class="admin-page-desc">同意は目的ごとに分け、表示言語・文書版・日時・対象・提供先・期間・撤回状態を記録します。重要な変更では再同意を求めます。</p></div></div>' +
+
+  '<div class="admin-panel"><h2>同意文書の版管理</h2>' +
+  '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
+  '<th>文書</th><th>版</th><th>言語</th><th>状態</th><th>備考</th>' +
+  '</tr></thead><tbody>' +
+  DOCS.map(d =>
+    '<tr class="admin-row"><td><b>' + esc(d.name) + '</b></td>' +
+    '<td class="admin-num">' + esc(d.ver) + '</td>' +
+    '<td class="nowrap">' + esc(d.langs) + '</td>' +
+    '<td>' + aBadge(d.state, d.tone) + '</td>' +
+    '<td><span style="font-size:12px">' + esc(d.note) + '</span></td></tr>'
+  ).join('') + '</tbody></table></div>' +
+  '<p class="admin-hint" style="margin-top:8px">日本語・簡体字の文面は、人間が両言語を確認・承認してから公開します（AI翻訳のみでの公開は不可）。</p></div>' +
+
+  '<div class="admin-panel"><h2>会員の同意状況（例: 李 明さん）</h2>' +
+  '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
+  '<th>目的</th><th>版</th><th>言語</th><th>同意日時</th><th>状態</th>' +
+  '</tr></thead><tbody>' +
+  CONSENTS.filter(c => c.memberId === 'm02').map(c =>
+    '<tr class="admin-row"><td><b>' + esc(c.purpose) + '</b>' + (c.detail ? '<span class="admin-cell-sub">' + esc(c.detail) + '</span>' : '') + '</td>' +
+    '<td class="admin-num">' + esc(c.version) + '</td>' +
+    '<td class="nowrap">' + esc(c.lang) + '</td>' +
+    '<td class="nowrap">' + esc(c.at || '—') + '</td>' +
+    '<td>' + (c.status === 'active' ? aBadge('有効', 'good') : aBadge('未同意', 'off')) + '</td></tr>'
+  ).join('') + '</tbody></table></div></div>' +
+
+  '<div class="alert alert-info">🔁 <b>再同意の運用:</b> 重要な規約・目的・提供先の変更時は再同意を求めます。再同意前でも、ログイン・自分の情報閲覧・相談・退会申請は可能です。新しい求人提案・企業共有・学校共有は再同意まで停止できます。</div>';
+</script>
+</body>
+</html>

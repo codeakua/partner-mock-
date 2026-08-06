@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>求人マスター・承認｜パートナー管理（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="admin-root">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-page" id="page"></div>
+  </main>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script>
+initAdmin({ nav: 'jobs.html' });
+
+qs('#page').innerHTML =
+  '<div class="admin-page-head"><div><h1>📋 求人マスター・版・承認</h1>' +
+  '<p class="admin-page-desc">求人は非公開の内部マスターです。作成者と別の承認者が確認して初めて提案可能になり、重要項目（賃金・業務・勤務地など）の変更時は再承認が必要です。</p></div>' +
+  '<div class="admin-head-actions"><button type="button" class="btn btn-primary" onclick="mockAction(\'モックのため作成フォームは省略しています\')">＋ 新規求人を作成</button></div></div>' +
+
+  '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
+  '<th>求人</th><th>企業</th><th>分野</th><th>版</th><th>承認状態</th><th>法的区分</th><th></th>' +
+  '</tr></thead><tbody>' +
+  JOBS.map(j => {
+    const co = companyOf(j.companyId); const f = fieldOf(j.field);
+    return '<tr class="admin-row">' +
+      '<td><b>' + esc(j.title.ja) + '</b><span class="admin-cell-sub">' + esc(j.area) + '</span></td>' +
+      '<td class="nowrap">' + esc(co.name) + '</td>' +
+      '<td class="nowrap">' + f.emoji + ' ' + esc(f.ja) + '</td>' +
+      '<td class="admin-num">v' + j.version + '</td>' +
+      '<td>' + approvalBadge(j) + (j.approvalNote ? '<span class="admin-cell-sub">' + esc(j.approvalNote) + '</span>' : '') + '</td>' +
+      '<td style="max-width:220px"><span style="font-size:12px">' + esc(j.legalCategory) + '</span></td>' +
+      '<td><span class="admin-cell-link" data-job="' + j.id + '">詳細</span></td></tr>';
+  }).join('') +
+  '</tbody></table></div>' +
+
+  '<div class="admin-panel" style="margin-top:16px"><h2>⛔ 建設業務の法的ゲート（j04: 型枠工事作業員）</h2>' +
+  '<div class="alert alert-danger" style="margin-bottom:12px">' + esc(JOBS.find(j => j.id === 'j04').legalNote) + '</div>' +
+  '<div class="admin-detail-grid">' +
+  '<div><h4>確認が必要な項目</h4><dl>' +
+  '<dt>job_legal_category</dt><dd>建設業務（該当）</dd>' +
+  '<dt>placement_operator</dt><dd>未登録（候補: 事業協同組合等）</dd>' +
+  '<dt>placement_route</dt><dd>未登録</dd>' +
+  '<dt>根拠証憑</dt><dd>未登録（許可・届出・契約）</dd></dl></div>' +
+  '<div><h4>解除の条件</h4><dl>' +
+  '<dt>証憑登録</dt><dd>適法な紹介主体・経路の証憑</dd>' +
+  '<dt>承認</dt><dd>承認者による確認（二者承認）</dd>' +
+  '<dt>機能スイッチ</dt><dd>construction_job_route:{operator} の有効化</dd></dl></div>' +
+  '<div><h4>現在の動作</h4><dl>' +
+  '<dt>提案作成</dt><dd>システムがブロック中</dd>' +
+  '<dt>会員表示</dt><dd>会員側には一切表示されません</dd>' +
+  '<dt>解除操作</dt><dd><button type="button" class="btn btn-outline btn-sm" onclick="mockAction(\'証憑が未登録のため解除できません（モック）\')">解除を申請</button></dd></dl></div>' +
+  '</div></div>' +
+
+  '<div class="alert alert-info">🔁 <b>再承認の例（j05: 金属プレス加工）:</b> v3→v4 で賃金・手当が変更されたため、再承認が完了するまで新規提案はできません。承認履歴と版は監査ログに残ります。</div>';
+
+qsa('[data-job]').forEach(b => b.addEventListener('click', () => {
+  const j = jobOf(b.dataset.job); const co = companyOf(j.companyId);
+  openDialog(
+    '<div style="text-align:left"><h3 style="font-size:16px; font-weight:900; margin-bottom:10px">' + esc(j.title.ja) + '（v' + j.version + '）</h3>' +
+    '<dl>' +
+    '<div class="info-row"><dt>企業</dt><dd>' + esc(co.name) + '</dd></div>' +
+    '<div class="info-row"><dt>勤務時間</dt><dd>' + esc(j.hours) + '</dd></div>' +
+    '<div class="info-row"><dt>休日</dt><dd>' + esc(j.holidays) + '</dd></div>' +
+    '<div class="info-row"><dt>要件</dt><dd>' + esc(j.requirements.ja) + '</dd></div>' +
+    '<div class="info-row"><dt>対象経路</dt><dd>' + esc(j.routes) + '</dd></div>' +
+    '<div class="info-row"><dt>承認</dt><dd>' + j.approvedBy.map(esc).join(' / ') + (j.approvedAt ? '（' + esc(j.approvedAt) + '）' : '') + '</dd></div>' +
+    '</dl>' +
+    '<p class="hint" style="margin-top:10px">給与などの金額項目は、掲載の根拠と承認が登録されるまで「掲載準備中」と表示されます。</p>' +
+    '<button type="button" class="btn btn-primary btn-block" style="margin-top:14px" onclick="closeOverlay()">閉じる</button></div>'
+  );
+}));
+</script>
+</body>
+</html>

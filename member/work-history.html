@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>職歴・技能実習歴｜パートナー求職会員サイト（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="shell">
+
+  <header class="topbar">
+    <a class="icon-btn" href="home.html" id="back-btn" aria-label="戻る"></a>
+    <div class="topbar-title">職歴・技能実習歴</div>
+    <div class="spacer"></div>
+  </header>
+
+  <div id="content"></div>
+
+  <footer class="footer">© 2026 株式会社パートナー<br>このサイトはモック（画面見本）です</footer>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+initPage({
+  chrome: 'member', tab: 'home', lang: false,
+  guard: { as: 'member_verified', allowed: ['member_pre', 'member_verified'] }
+});
+qs('#back-btn').innerHTML = icon('back');
+
+const m = currentMember() || MEMBERS.find(x => x.id === 'm02');
+const jp = m.residence === 'jp';
+
+const history = jp ? [
+  { title: '食品工場スタッフ（特定技能1号）', period: '2024-04 〜 現在', place: '埼玉県内の食品工場（サンプル）', detail: 'そう菜の盛付・計量・包装ライン。5名チームのリーダー補助。使用機器: 計量器、包装機、金属検出機。', state: 'current' },
+  { title: '技能実習2号（そう菜製造業）', period: '2020-10 〜 2023-10', place: '埼玉県内の食品工場（サンプル）', detail: '良好修了。下処理・加熱調理・盛付を担当。修了証明は確認済みです。', state: 'done' },
+  { title: '食品加工工場（中国）', period: '2018-03 〜 2020-08', place: '山東省青島市（サンプル）', detail: '水産加工ラインで包装・検品を担当。', state: 'done' }
+] : [
+  { title: '介護助手（中国・民営養老院）', period: '2021-06 〜 現在', place: '山東省青島市（サンプル）', detail: '高齢者の生活介助・見守り。日本語は独学で学習中。', state: 'current' },
+  { title: '飲食店ホールスタッフ', period: '2017-04 〜 2021-05', place: '山東省青島市（サンプル）', detail: '接客・配膳・レジを担当。', state: 'done' }
+];
+
+qs('#content').innerHTML =
+  '<div class="page-head"><h1>🏭 職歴・技能実習歴</h1>' +
+  '<p class="sub">現場で扱った道具・機械・作業まで書いておくと、より合う求人を提案しやすくなります。</p></div>' +
+  '<div class="card-sec" style="margin-top:8px"><div class="timeline">' +
+  history.map(h =>
+    '<div class="tl-item ' + (h.state === 'current' ? 'current' : 'done') + '">' +
+    '<div class="tl-dot">' + (h.state === 'current' ? icon('briefcase') : icon('check')) + '</div>' +
+    '<div class="tl-body"><div class="tl-title">' + esc(h.title) + '</div>' +
+    '<div class="tl-meta">' + esc(h.period) + '｜' + esc(h.place) + '<br>' + esc(h.detail) + '</div></div></div>'
+  ).join('') + '</div></div>' +
+  '<div class="px"><button type="button" class="btn btn-outline btn-block" id="add-btn">＋ 職歴を追加</button></div>' +
+  '<div class="note-box">技能実習の職種・作業・期間・修了年は、日本語試験の免除や分野の適合確認に使われるため、担当者が証明書類と突き合わせて確認します。</div>';
+
+qs('#add-btn').addEventListener('click', () => showToast('モックのため追加画面は省略しています', 'file'));
+</script>
+</body>
+</html>

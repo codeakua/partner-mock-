@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>提案の詳細｜パートナー求職会員サイト（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="shell">
+
+  <header class="topbar">
+    <a class="icon-btn" href="proposals.html" id="back-btn" aria-label="戻る"></a>
+    <div class="topbar-title" data-i18n="pd.title"></div>
+    <div class="spacer"></div>
+    <button type="button" class="lang-pill" id="lang-toggle"></button>
+  </header>
+
+  <div id="content"></div>
+
+  <footer class="footer"><span data-i18n="footer.copy"></span><br><span data-i18n="footer.mock"></span></footer>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+initPage({
+  chrome: 'member', tab: 'proposals', lang: true,
+  guard: { as: 'member_verified', allowed: ['member_pre', 'member_verified'] }
+});
+qs('#back-btn').innerHTML = icon('back');
+
+const pid = new URLSearchParams(location.search).get('id') || 'p01';
+const P = PROPOSALS.find(x => x.id === pid) || PROPOSALS[0];
+const ST_TONE = { pending: 'st-warn', accepted: 'st-info', consult: 'st-info', declined: 'st-muted', expired: 'st-danger' };
+
+function respond(kind) {
+  const msgs = { accepted: 'pd.confirm.accept', consult: 'pd.confirm.consult', declined: 'pd.confirm.decline' };
+  const ov = openDialog(
+    '<div class="gate"><div class="gate-icon">' + icon('briefcase') + '</div>' +
+    '<p style="text-align:left">' + esc(t(msgs[kind])) + '</p>' +
+    '<button type="button" class="btn btn-primary btn-block" id="resp-ok">' + esc(t('common.ok')) + '</button>' +
+    '<button type="button" class="btn btn-ghost btn-block btn-sm" id="resp-ng">' + esc(t('common.cancel')) + '</button></div>'
+  );
+  qs('#resp-ok', ov).addEventListener('click', () => {
+    setResponse(P.id, kind);
+    closeOverlay();
+    showToast(t('pd.responded.' + ({ accepted: 'accept', consult: 'consult', declined: 'decline' })[kind]), 'check');
+    render();
+  });
+  qs('#resp-ng', ov).addEventListener('click', closeOverlay);
+}
+
+function render() {
+  applyI18n();
+  const job = jobOf(P.jobId); const co = companyOf(job.companyId); const f = fieldOf(job.field);
+  const st = proposalStatus(P);
+  const expired = st === 'expired';
+  const duties = (job.duties[getLang()] || job.duties.ja);
+  const dutyHtml =
+    '<div class="card-sec"><h2>🛠️ ' + esc(t('pd.duties')) + '</h2><ul class="duty-list">' +
+    duties.map(d => '<li>' + icon('check') + esc(d) + '</li>').join('') + '</ul></div>';
+
+  let respondHtml;
+  if (st === 'pending') {
+    respondHtml =
+      '<div class="card-sec"><h2>' + esc(t('pd.respondTitle')) + '</h2>' +
+      '<p class="desc" style="font-size:12px; color:var(--text-sub); margin-bottom:14px">' + esc(t('pd.respondNote')) + '</p>' +
+      '<div style="display:flex; flex-direction:column; gap:10px">' +
+      '<button type="button" class="btn btn-primary btn-block" id="btn-accept">💚 ' + esc(t('pd.btn.accept')) + '</button>' +
+      '<button type="button" class="btn btn-outline btn-block" id="btn-consult">💬 ' + esc(t('pd.btn.consult')) + '</button>' +
+      '<button type="button" class="btn btn-ghost btn-block" id="btn-decline">' + esc(t('pd.btn.decline')) + '</button>' +
+      '</div><p class="company-note" style="margin-top:10px">' + esc(t('pd.declineNote')) + '</p></div>';
+  } else if (expired) {
+    respondHtml =
+      '<div class="alert alert-danger"><b>' + esc(t('pd.expiredTitle')) + '</b><br>' + esc(pick(P.expiredNote)) + '</div>';
+  } else {
+    respondHtml =
+      '<div class="card-sec"><h2>' + esc(t('pd.respondTitle')) + '</h2>' +
+      '<div style="display:flex; align-items:center; gap:10px">' +
+      '<span class="status-chip ' + ST_TONE[st] + '" style="font-size:12px; padding:7px 14px">' + esc(t('pd.respondedTag')) + ': ' + esc(t('prop.st.' + st)) + '</span></div>' +
+      '<p class="company-note" style="margin-top:10px">' + esc(t('pd.responded.' + ({ accepted: 'accept', consult: 'consult', declined: 'decline' })[st] || 'accept')) + '</p></div>';
+  }
+
+  qs('#content').innerHTML =
+    '<div class="job-hero" style="--f-color:' + f.color + '">' +
+    '<div class="job-hero-icon">' + f.emoji + '</div>' +
+    '<div class="badges">' +
+    '<span class="badge-soft">' + esc(pick(f)) + '</span>' +
+    '<span class="status-chip ' + ST_TONE[st] + '">' + esc(t('prop.st.' + st)) + '</span>' +
+    (st === 'pending' ? deadlineChip(P.deadline) : '') +
+    '</div>' +
+    '<h1>' + esc(pick(job.title)) + '</h1>' +
+    '<div class="job-meta"><span>🏢 ' + esc(co.name) + '</span>　<span>📍 ' + esc(job.area) + '</span></div>' +
+    '</div>' +
+
+    /* スナップショット注記 */
+    '<div class="alert alert-info">📌 ' + esc(t('pd.versionNote', { date: fmtDate(P.proposedAt) })) + '（v' + P.snapshotVersion + '）</div>' +
+
+    /* 担当者メッセージ */
+    '<div class="card-sec"><h2>💬 ' + esc(t('pd.staffMsg')) + '</h2><p class="desc" style="font-size:13px">' + esc(pick(P.message)) + '</p>' +
+    '<p class="company-note" style="margin-top:8px">' + esc(P.staff) + '</p></div>' +
+
+    /* 未達条件 */
+    (P.unmet && P.unmet.length
+      ? '<div class="card-sec"><h2>⚠️ ' + esc(t('pd.unmetTitle')) + '</h2>' +
+        '<ul class="duty-list">' + P.unmet.map(u => '<li><span class="icon" style="color:var(--warn)">!</span>' + esc(pick(u)) + '</li>').join('') + '</ul>' +
+        (P.unmetNote ? '<p class="company-note" style="margin-top:8px">' + esc(pick(P.unmetNote)) + '</p>' : '') + '</div>'
+      : '') +
+
+    /* 求人条件（スナップショット） */
+    '<div class="card-sec"><h2>📋 ' + esc(t('pd.title')) + '</h2><dl>' +
+    '<div class="info-row"><dt>' + esc(t('pd.employer')) + '</dt><dd>' + esc(co.name) + '</dd></div>' +
+    '<div class="info-row"><dt>' + esc(t('pd.place')) + '</dt><dd>' + esc(job.area) + '</dd></div>' +
+    '<div class="info-row"><dt>' + esc(t('pd.salary')) + '</dt><dd>' + esc(pick(job.salary)) + '</dd></div>' +
+    '<div class="info-row"><dt>' + esc(t('pd.hours')) + '</dt><dd>' + esc(job.hours) + '</dd></div>' +
+    '<div class="info-row"><dt>' + esc(t('pd.holidays')) + '</dt><dd>' + esc(job.holidays) + '</dd></div>' +
+    '<div class="info-row"><dt>' + esc(t('pd.requirements')) + '</dt><dd>' + esc(pick(job.requirements)) + '</dd></div>' +
+    '<div class="info-row"><dt>' + esc(t('pd.interpreter')) + '</dt><dd>' + esc(job.interpreter) + '</dd></div>' +
+    '<div class="info-row"><dt>' + esc(t('pd.interview')) + '</dt><dd>' + esc(job.interview) + '</dd></div>' +
+    '</dl></div>' +
+
+    /* 仕事内容 */
+    dutyHtml +
+
+    /* 回答期限 */
+    (st === 'pending'
+      ? '<div class="card-sec"><h2>⏰ ' + esc(t('pd.deadlineTitle')) + '</h2>' +
+        '<div style="display:flex; align-items:center; gap:10px"><b style="font-size:19px">' + esc(fmtDate(P.deadline)) + '</b>' + deadlineChip(P.deadline) + '</div>' +
+        '<p class="company-note" style="margin-top:8px">' + esc(pick(P.deadlineNote)) + '・' + esc(t('prop.expiredNote')) + '</p></div>'
+      : '') +
+
+    respondHtml +
+    '<div class="note-box">' + esc(t('pd.companyContactNote')) + '</div>';
+
+  if (st === 'pending') {
+    qs('#btn-accept').addEventListener('click', () => respond('accepted'));
+    qs('#btn-consult').addEventListener('click', () => respond('consult'));
+    qs('#btn-decline').addEventListener('click', () => respond('declined'));
+  }
+}
+window.onLangChange = render;
+render();
+</script>
+</body>
+</html>

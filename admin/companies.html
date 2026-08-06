@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>企業・担当者｜パートナー管理（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="admin-root">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-page" id="page"></div>
+  </main>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script>
+initAdmin({ nav: 'companies.html' });
+
+const REFER = {
+  approved: ['紹介可', 'good'],
+  reviewing: ['審査中', 'warn'],
+  blocked: ['紹介停止', 'danger']
+};
+
+qs('#page').innerHTML =
+  '<div class="admin-page-head"><div><h1>🏢 企業・担当者</h1>' +
+  '<p class="admin-page-desc">「取引先として登録されていること」と「候補者を紹介してよい企業であること」は別の状態です。紹介可否は審査・証憑・再審査期限つきで管理します。</p></div>' +
+  '<div class="admin-head-actions"><button type="button" class="btn btn-primary" onclick="mockAction()">＋ 企業を登録</button></div></div>' +
+
+  '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
+  '<th>企業</th><th>分野</th><th>従業員・受入</th><th>取引状態</th><th>紹介可否</th><th>確認日</th><th>担当窓口</th>' +
+  '</tr></thead><tbody>' +
+  COMPANIES.map(c => {
+    const f = fieldOf(c.field); const r = REFER[c.referStatus];
+    return '<tr class="admin-row"><td><b>' + esc(c.name) + '</b><span class="admin-cell-sub">' + esc(c.area) + '</span></td>' +
+      '<td class="nowrap">' + f.emoji + ' ' + esc(f.ja) + '</td>' +
+      '<td><span style="font-size:12px">' + esc(c.employees) + '<br>' + esc(c.foreign) + '</span></td>' +
+      '<td>' + aBadge(c.tradeStatus, 'on') + '</td>' +
+      '<td>' + aBadge(r[0], r[1]) + '<span class="admin-cell-sub">' + esc(c.referNote) + '</span></td>' +
+      '<td class="nowrap">' + esc(c.checkedAt) + '</td>' +
+      '<td class="nowrap">' + esc(c.contact) + '</td></tr>';
+  }).join('') + '</tbody></table></div>' +
+
+  '<div class="admin-panel" style="margin-top:16px"><h2>企業審査で確認する項目（登録様式より）</h2>' +
+  '<div class="admin-detail-grid">' +
+  '<div><h4>基本・体制</h4><dl><dt>基本</dt><dd>法人番号・代表者・所在地・事業内容</dd><dt>体制</dt><dd>指導者・安全衛生・生活相談体制</dd><dt>実績</dt><dd>受入経験・受入国籍・外国人雇用状況</dd></dl></div>' +
+  '<div><h4>雇用条件</h4><dl><dt>報酬</dt><dd>同等報酬の確認・社会保険</dd><dt>生活</dt><dd>住居・通勤・食事の提供条件</dd><dt>計画</dt><dd>採用予定人数・希望開始時期・手続経路</dd></dl></div>' +
+  '<div><h4>コンプライアンス</h4><dl><dt>過去</dt><dd>重大事故・法令違反・労務問題の確認</dd><dt>証憑</dt><dd>確認資料と確認日を記録</dd><dt>再審査</dt><dd>期限を設定し失効前に通知</dd></dl></div>' +
+  '</div></div>';
+</script>
+</body>
+</html>

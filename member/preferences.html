@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>希望条件｜パートナー求職会員サイト（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="shell">
+
+  <header class="topbar">
+    <a class="icon-btn" href="home.html" id="back-btn" aria-label="戻る"></a>
+    <div class="topbar-title">希望条件</div>
+    <div class="spacer"></div>
+  </header>
+
+  <div id="content"></div>
+
+  <footer class="footer">© 2026 株式会社パートナー<br>このサイトはモック（画面見本）です</footer>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+initPage({
+  chrome: 'member', tab: 'home', lang: false,
+  guard: { as: 'member_verified', allowed: ['member_pre', 'member_verified'] }
+});
+qs('#back-btn').innerHTML = icon('back');
+
+const m = currentMember() || MEMBERS.find(x => x.id === 'm02');
+const wf = (m.wishFields || []).map(id => { const f = fieldOf(id); return f ? f.emoji + ' ' + f.ja : ''; });
+
+qs('#content').innerHTML =
+  '<div class="page-head"><h1>🎯 希望条件</h1>' +
+  '<p class="sub">希望条件は求人提案の土台になります。変わったらいつでも更新してください。</p></div>' +
+  '<div class="card-sec" style="margin-top:8px"><h2>希望する分野</h2>' +
+  '<div class="job-tags">' + wf.map(x => '<span class="badge-soft">' + esc(x) + '</span>').join('') + '</div></div>' +
+  '<div class="card-sec"><dl>' +
+  '<div class="info-row"><dt>希望勤務地</dt><dd>' + esc(m.wishArea || '—') + '</dd></div>' +
+  '<div class="info-row"><dt>就労希望時期</dt><dd>' + esc(m.wishStart || '相談して決めたい') + '</dd></div>' +
+  '<div class="info-row"><dt>転職希望時期</dt><dd>' + (m.employment === 'working' ? '在職中・良い求人があれば' : '—') + '</dd></div>' +
+  '<div class="info-row"><dt>住まいの希望</dt><dd>寮・社宅があると嬉しい</dd></div>' +
+  '<div class="info-row"><dt>通勤の希望</dt><dd>自転車または徒歩30分以内</dd></div>' +
+  '<div class="info-row"><dt>面接できる時間</dt><dd>' + esc(m.contactTime || '平日 18:00以降') + '</dd></div>' +
+  '</dl></div>' +
+  '<div class="px"><button type="button" class="btn btn-outline btn-block" id="edit-btn">✏️ 希望条件を編集</button></div>' +
+  '<div class="note-box">希望と完全に一致しない求人でも、担当者が「ここが希望と違います」を明示したうえでご提案する場合があります。回答はいつでも自由です。</div>';
+
+qs('#edit-btn').addEventListener('click', () => showToast('モックのため編集画面は省略しています', 'file'));
+</script>
+</body>
+</html>

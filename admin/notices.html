@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>配信・連絡タスク｜パートナー管理（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="admin-root">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-page" id="page"></div>
+  </main>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script>
+initAdmin({ nav: 'notices.html' });
+
+const TASK_ST = { open: ['対応待ち', 'warn'], overdue: ['期限超過', 'danger'], done: ['完了', 'good'] };
+
+qs('#page').innerHTML =
+  '<div class="admin-page-head"><div><h1>📣 お知らせ・外部連絡タスク</h1>' +
+  '<p class="admin-page-desc">サイト内通知が正式な記録で、WeChat・メールは補助連絡です。外部自動通知は現在無効（external_auto_notifications）のため、担当者の手動連絡タスクで運用します。</p></div>' +
+  '<div class="admin-head-actions"><button type="button" class="btn btn-primary" id="new-notice">＋ お知らせを配信</button></div></div>' +
+
+  '<div class="admin-panel"><h2>手動連絡タスク（WeChat等）</h2>' +
+  '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
+  '<th>タスク</th><th>会員</th><th>手段</th><th>期限</th><th>状態</th><th>操作</th>' +
+  '</tr></thead><tbody>' +
+  CONTACT_TASKS.map(ct => {
+    const st = TASK_ST[ct.status];
+    return '<tr class="admin-row"><td><b>' + esc(ct.title) + '</b><span class="admin-cell-sub">担当: ' + esc(ct.staff) + '</span></td>' +
+      '<td>' + memberCell(ct.memberId) + '</td>' +
+      '<td class="nowrap">' + (ct.channel === 'WeChat' ? '<span class="wechat-chip">' + icon('message') + 'WeChat</span>' : '✉️ ' + esc(ct.channel)) + '</td>' +
+      '<td class="nowrap">' + esc(ct.due) + '</td>' +
+      '<td>' + aBadge(st[0], st[1]) + '</td>' +
+      '<td><button type="button" class="btn btn-outline btn-sm" onclick="mockAction(\'送信済みとして記録しました（送信先・版・日時・結果を保存）\')">送信を記録</button></td></tr>';
+  }).join('') + '</tbody></table></div></div>' +
+
+  '<div class="admin-panel"><h2>配信済みのお知らせ（会員向け）</h2>' +
+  '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
+  '<th>件名</th><th>宛先</th><th>配信日</th><th>種別</th>' +
+  '</tr></thead><tbody>' +
+  NOTICES.map(n =>
+    '<tr class="admin-row"><td><b>' + esc(n.title.ja) + '</b></td>' +
+    '<td>' + memberCell(n.memberId) + '</td>' +
+    '<td class="nowrap">' + esc(n.at) + '</td>' +
+    '<td>' + aBadge(n.kind === 'proposal' ? '提案通知' : n.kind === 'selection' ? '選考通知' : 'お知らせ', 'on') + '</td></tr>'
+  ).join('') + '</tbody></table></div></div>' +
+
+  '<div class="alert alert-info">📌 対象の絞り込みは会員区分ではなく、居住国・希望言語・希望職種・本人確認状態・配信同意で行います。規約・重要制度変更の配信は承認者の確認が必須です。訂正時は旧通知を消さず、訂正通知と関連付けます。</div>';
+
+qs('#new-notice').addEventListener('click', () => {
+  const ov = openDialog(
+    '<div style="text-align:left"><h3 style="font-size:16px; font-weight:900; margin-bottom:12px">お知らせの配信</h3>' +
+    '<div class="field" style="margin-bottom:10px"><span>対象の絞り込み</span><select class="input"><option>すべての在籍会員</option><option>居住国: 中国のみ</option><option>希望言語: 簡体字のみ</option><option>本人確認済みのみ</option></select></div>' +
+    '<div class="field" style="margin-bottom:10px"><span>種別</span><select class="input"><option>通常のお知らせ（担当者が公開可）</option><option>重要（規約・制度変更 — 承認者の確認必須）</option></select></div>' +
+    '<div class="field" style="margin-bottom:12px"><span>本文（日中両言語は人間が確認してから公開）</span><textarea class="input"></textarea></div>' +
+    '<button type="button" class="btn btn-primary btn-block" id="nn-save">下書きを保存（モック）</button></div>'
+  );
+  qs('#nn-save', ov).addEventListener('click', () => { closeOverlay(); showToast('下書きを保存しました（プレビュー→予約→送信の順で進みます）', 'check'); });
+});
+</script>
+</body>
+</html>

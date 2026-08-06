@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>選考・手続｜パートナー求職会員サイト（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="shell">
+
+  <header class="topbar">
+    <a class="icon-btn" href="home.html" id="back-btn" aria-label="戻る"></a>
+    <div class="topbar-title">面接・選考・内定・在留手続</div>
+    <div class="spacer"></div>
+  </header>
+
+  <div id="content"></div>
+
+  <footer class="footer">© 2026 株式会社パートナー<br>このサイトはモック（画面見本）です</footer>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+initPage({
+  chrome: 'member', tab: 'selection', lang: false,
+  guard: { as: 'member_verified', allowed: ['member_pre', 'member_verified'] }
+});
+qs('#back-btn').innerHTML = icon('back');
+
+const m = currentMember() || MEMBERS.find(x => x.id === 'm02');
+const sel = SELECTIONS.find(s => s.memberId === m.id);
+
+if (!sel) {
+  qs('#content').innerHTML =
+    '<div class="empty"><div class="e-emoji">🗂️</div><h3>進行中の選考はありません</h3>' +
+    '<p>求人提案に「希望する」と回答すると、ここで選考の進み具合と次にやることを確認できます。</p>' +
+    '<a class="btn btn-primary" href="proposals.html">求人提案を見る</a></div>';
+} else {
+  const job = jobOf(sel.jobId); const co = companyOf(job.companyId); const f = fieldOf(job.field);
+  qs('#content').innerHTML =
+    '<div class="page-head"><h1>🗂️ 選考の状況</h1></div>' +
+
+    '<div class="card-sec" style="margin-top:4px">' +
+    '<div style="display:flex; gap:12px; align-items:center">' +
+    '<div class="job-icon" style="--f-color:' + f.color + '">' + f.emoji + '</div>' +
+    '<div><b style="font-size:14.5px">' + esc(pick(job.title)) + '</b>' +
+    '<div class="job-meta">🏢 ' + esc(co.name) + '　📍 ' + esc(job.area) + '</div></div></div></div>' +
+
+    '<div class="next-card"><div class="nx-label">📌 次にやること</div>' +
+    '<h2 style="font-size:15.5px">' + esc(pick(sel.nextAction)) + '</h2></div>' +
+
+    '<div class="card-sec"><h2>🗓️ Zoom面接の予定</h2><dl>' +
+    '<div class="info-row"><dt>日時</dt><dd><b>2026-08-12（水）10:00-10:45</b>（' + esc(sel.timezone) + '）</dd></div>' +
+    '<div class="info-row"><dt>方法</dt><dd>Zoom（リンクは面接カードから開けます）</dd></div>' +
+    '<div class="info-row"><dt>URL</dt><dd style="word-break:break-all">' + esc(sel.zoom) + '</dd></div>' +
+    '<div class="info-row"><dt>通訳</dt><dd>' + esc(sel.interpreter) + '</dd></div>' +
+    '<div class="info-row"><dt>リマインド</dt><dd>前日にお知らせとWeChatでご連絡します</dd></div>' +
+    '</dl></div>' +
+
+    '<div class="card-sec"><h2>📈 選考の段階</h2><div class="timeline">' +
+    sel.steps.map(st =>
+      '<div class="tl-item ' + (st.state === 'done' ? 'done' : st.state === 'current' ? 'current' : '') + '">' +
+      '<div class="tl-dot">' + (st.state === 'done' ? icon('check') : st.state === 'current' ? icon('clock') : '') + '</div>' +
+      '<div class="tl-body"><div class="tl-title">' + esc(st.ja) +
+      (st.state === 'current' ? ' <span class="status-chip st-info">いまここ</span>' : '') + '</div>' +
+      '<div class="tl-meta">' + (st.date ? esc(fmtDate(st.date)) : '未定') + (st.note ? '｜' + esc(st.note) : '') + '</div></div></div>'
+    ).join('') + '</div></div>' +
+
+    '<div class="note-box">不採用の場合は、理由の区分と、担当者が確認したあなた向けの説明を表示します。企業の社内メモがそのまま表示されることはありません。</div>';
+}
+</script>
+</body>
+</html>

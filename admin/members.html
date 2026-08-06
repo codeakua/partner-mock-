@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>会員・担当割当｜パートナー管理（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="admin-root">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-page" id="page"></div>
+  </main>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script>
+initAdmin({ nav: 'members.html' });
+
+let filterRes = '', filterId = '', keyword = '';
+
+function rows() {
+  return MEMBERS.filter(m =>
+    (!filterRes || m.residence === filterRes) &&
+    (!filterId || m.identity === filterId) &&
+    (!keyword || (m.name + m.pinyin + m.no).toLowerCase().includes(keyword.toLowerCase()))
+  );
+}
+
+function render() {
+  const list = rows();
+  qs('#page').innerHTML =
+    '<div class="admin-page-head"><div><h1>👥 会員検索・担当割当</h1>' +
+    '<p class="admin-page-desc">担当者は自分の担当会員を扱います。大量の個人情報出力は二者承認が必要です。</p></div>' +
+    '<div class="admin-head-actions"><button type="button" class="btn btn-outline" onclick="mockAction(\'大量出力は二者承認が必要です（モック）\')">📤 CSV出力（要二者承認）</button></div></div>' +
+
+    '<div class="admin-toolbar">' +
+    '<label class="field grow"><span>キーワード（氏名・ピンイン・会員番号）</span><input class="input" id="kw" value="' + esc(keyword) + '" placeholder="例: 李 / P-2026..."></label>' +
+    '<label class="field"><span>居住国</span><select class="input" id="f-res"><option value="">すべて</option><option value="jp"' + (filterRes === 'jp' ? ' selected' : '') + '>日本</option><option value="cn"' + (filterRes === 'cn' ? ' selected' : '') + '>中国</option></select></label>' +
+    '<label class="field"><span>本人確認</span><select class="input" id="f-id"><option value="">すべて</option>' +
+    Object.keys(STATE_DEFS.identity.values).map(v => '<option value="' + v + '"' + (filterId === v ? ' selected' : '') + '>' + STATE_DEFS.identity.values[v].ja + '</option>').join('') +
+    '</select></label>' +
+    '<div class="admin-count">' + list.length + ' / ' + MEMBERS.length + ' 名</div></div>' +
+
+    '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
+    '<th>会員</th><th>居住</th><th>本人確認</th><th>紹介準備</th><th>就労</th><th>教育連携</th><th>担当者</th><th></th>' +
+    '</tr></thead><tbody>' +
+    list.map(m =>
+      '<tr class="admin-row" data-id="' + m.id + '">' +
+      '<td>' + memberCell(m.id) + (m.email ? '' : '<span class="admin-cell-sub">📱 メールなし会員</span>') + '</td>' +
+      '<td class="nowrap">' + (m.residence === 'jp' ? '🇯🇵 日本' : '🇨🇳 中国') + '<span class="admin-cell-sub">' + esc(m.region || '') + '</span></td>' +
+      '<td>' + stateChip('identity', m.identity) + '</td>' +
+      '<td>' + stateChip('readiness', m.readiness) + '</td>' +
+      '<td>' + stateChip('employment', m.employment) + '</td>' +
+      '<td>' + stateChip('education', m.education) + '</td>' +
+      '<td class="nowrap">' + esc(m.staff) + '</td>' +
+      '<td><span class="admin-cell-link" data-toggle="' + m.id + '">詳細</span></td></tr>' +
+      '<tr class="admin-row-detail" data-detail="' + m.id + '" hidden><td colspan="8">' +
+      '<div class="admin-detail-grid">' +
+      '<div><h4>連絡先</h4><dl>' +
+      '<dt>WeChat</dt><dd>' + esc(m.wechat || '—') + '</dd>' +
+      '<dt>メール</dt><dd>' + esc(m.email || 'なし（会員番号ログイン）') + '</dd>' +
+      '<dt>連絡時間</dt><dd>' + esc(m.contactTime || '—') + '</dd></dl></div>' +
+      '<div><h4>資格・希望</h4><dl>' +
+      '<dt>JLPT</dt><dd>' + esc(m.jlpt || '—') + '</dd>' +
+      '<dt>希望分野</dt><dd>' + (m.wishFields || []).map(id => { const f = fieldOf(id); return f ? f.emoji + f.ja : ''; }).join('、') + '</dd>' +
+      '<dt>登録日</dt><dd>' + esc(m.joinDate || '—') + '</dd></dl></div>' +
+      '<div><h4>担当割当</h4>' +
+      '<div style="display:flex; gap:8px; align-items:center">' +
+      '<select class="input" style="max-width:200px"><option' + (m.staff.indexOf('佐藤') === 0 ? ' selected' : '') + '>佐藤（サンプル）</option><option' + (m.staff.indexOf('高橋') === 0 ? ' selected' : '') + '>高橋（サンプル）</option><option' + (m.staff.indexOf('（') === 0 ? ' selected' : '') + '>（未割当）</option></select>' +
+      '<button type="button" class="btn btn-primary btn-sm" onclick="mockAction(\'担当を変更しました（モック・監査記録されます）\')">変更</button></div>' +
+      '<p class="admin-hint" style="margin-top:6px">役割・権限の変更は二者承認の対象です。</p></div>' +
+      '</div></td></tr>'
+    ).join('') +
+    '</tbody></table></div>';
+
+  qs('#kw').addEventListener('input', e => { keyword = e.target.value; render(); qs('#kw').focus(); const v = qs('#kw').value; qs('#kw').setSelectionRange(v.length, v.length); });
+  qs('#f-res').addEventListener('change', e => { filterRes = e.target.value; render(); });
+  qs('#f-id').addEventListener('change', e => { filterId = e.target.value; render(); });
+  qsa('[data-toggle]').forEach(b => b.addEventListener('click', () => {
+    const d = qs('[data-detail="' + b.dataset.toggle + '"]');
+    d.hidden = !d.hidden;
+  }));
+}
+render();
+</script>
+</body>
+</html>

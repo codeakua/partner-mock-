@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>個別求人提案｜パートナー管理（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="admin-root">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-page" id="page"></div>
+  </main>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script>
+initAdmin({ nav: 'proposals.html' });
+
+const ST = { pending: ['未回答', 'warn'], accepted: ['希望する', 'good'], consult: ['相談したい', 'on'], declined: ['見送る', 'off'], expired: ['期限切れ', 'danger'] };
+
+function render() {
+  qs('#page').innerHTML =
+    '<div class="admin-page-head"><div><h1>📮 個別求人提案</h1>' +
+    '<p class="admin-page-desc">提案時点の求人条件は変更不能なスナップショットとして保存されます。回答期限の初期値は5営業日で、無回答は期限切れ（同意ではありません）。</p></div>' +
+    '<div class="admin-head-actions"><button type="button" class="btn btn-primary" id="new-prop">＋ 新しい提案を作成</button></div></div>' +
+
+    '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
+    '<th>提案</th><th>会員</th><th>求人（スナップショット）</th><th>提案日</th><th>回答期限</th><th>状態</th><th>通知</th>' +
+    '</tr></thead><tbody>' +
+    PROPOSALS.map(p => {
+      const j = jobOf(p.jobId); const st = ST[proposalStatus(p)];
+      return '<tr class="admin-row"><td class="nowrap"><b>' + p.id + '</b></td>' +
+        '<td>' + memberCell(p.memberId) + '</td>' +
+        '<td><b>' + esc(j.title.ja) + '</b><span class="admin-cell-sub">' + esc(companyOf(j.companyId).name) + '｜snapshot v' + p.snapshotVersion + '（固定）</span></td>' +
+        '<td class="nowrap">' + esc(p.proposedAt) + '</td>' +
+        '<td class="nowrap">' + esc(p.deadline) + '</td>' +
+        '<td>' + aBadge(st[0], st[1]) + '</td>' +
+        '<td><span style="font-size:12px">サイト内通知 ✓<br>WeChat連絡タスク ✓</span></td></tr>';
+    }).join('') + '</tbody></table></div>' +
+
+    '<div class="alert alert-info" style="margin-top:16px">💡 期限切れの提案（p03）は、本人の希望を確認したうえで「再提案」できます。延長・再提案の履歴は残ります。</div>';
+
+  qs('#new-prop').addEventListener('click', () => {
+    const opts = JOBS.map(j => {
+      const blocked = j.legalGate === 'blocked';
+      const notReady = j.approval !== 'approved';
+      const label = j.title.ja + '（' + companyOf(j.companyId).name + '）' +
+        (blocked ? '｜⛔ 建設業務・法的経路未確認' : notReady ? '｜⚠ 未承認・提案不可' : '');
+      return '<option' + ((blocked || notReady) ? ' disabled' : '') + '>' + esc(label) + '</option>';
+    }).join('');
+    const ov = openDialog(
+      '<div style="text-align:left"><h3 style="font-size:16px; font-weight:900; margin-bottom:12px">新しい提案の作成</h3>' +
+      '<div class="field" style="margin-bottom:12px"><span>会員（求人提案可能のみ）</span><select class="input"><option>李 明（P-20260712-0001）</option></select></div>' +
+      '<div class="field" style="margin-bottom:12px"><span>求人（承認済みのみ選択可）</span><select class="input">' + opts + '</select></div>' +
+      '<div class="field" style="margin-bottom:12px"><span>回答期限</span><select class="input"><option>5営業日（初期値）</option><option>3営業日</option><option>10営業日</option></select></div>' +
+      '<p class="hint" style="margin-bottom:12px">作成すると、提案時点の条件でスナップショットが固定され、サイト内通知が必ず作成されます。外部通知（WeChat/メール）は自動送信または手動連絡タスクを選べます。</p>' +
+      '<button type="button" class="btn btn-primary btn-block" id="np-save">作成する（モック）</button></div>'
+    );
+    qs('#np-save', ov).addEventListener('click', () => { closeOverlay(); showToast('提案を作成しました（モック・通知作成済み）', 'check'); });
+  });
+}
+render();
+</script>
+</body>
+</html>

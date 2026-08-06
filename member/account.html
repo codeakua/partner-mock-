@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>アカウント・退会｜パートナー求職会員サイト（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="shell">
+
+  <header class="topbar">
+    <a class="icon-btn" href="home.html" id="back-btn" aria-label="戻る"></a>
+    <div class="topbar-title">アカウント・退会・削除申請</div>
+    <div class="spacer"></div>
+  </header>
+
+  <div id="content"></div>
+
+  <footer class="footer">© 2026 株式会社パートナー<br>このサイトはモック（画面見本）です</footer>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+initPage({
+  chrome: 'member', tab: 'home', lang: false,
+  guard: { as: 'member_verified', allowed: ['member_pre', 'member_verified'] }
+});
+qs('#back-btn').innerHTML = icon('back');
+
+const m = currentMember() || MEMBERS.find(x => x.id === 'm02');
+
+qs('#content').innerHTML =
+  '<div class="page-head"><h1>⚙️ アカウント</h1></div>' +
+
+  '<div class="menu-card" style="margin-top:6px">' +
+  '<div class="menu-item"><span class="m-icon">🔢</span><span class="m-main">会員番号<span class="m-sub">ログインに使用します</span></span><span class="m-value">' + esc(m.no) + '</span></div>' +
+  (m.email
+    ? '<div class="menu-item"><span class="m-icon">✉️</span><span class="m-main">メールアドレス</span><span class="m-value">' + esc(m.email) + '</span></div>'
+    : '<button type="button" class="menu-item" id="add-email"><span class="m-icon">✉️</span><span class="m-main">メールアドレスを追加<span class="m-sub">任意です。追加するとメールでもログイン・再設定できます</span></span>' + icon('chev', 'chev') + '</button>') +
+  '<button type="button" class="menu-item" id="chg-pw"><span class="m-icon">🔒</span><span class="m-main">パスワードの変更</span>' + icon('chev', 'chev') + '</button>' +
+  '<button type="button" class="menu-item" id="chg-lang"><span class="m-icon">🌐</span><span class="m-main">表示言語</span><span class="m-value">' + (getLang() === 'zh' ? '简体中文' : '日本語') + '</span></button>' +
+  '</div>' +
+
+  '<h2 class="sec-h">退会・削除</h2>' +
+  '<div class="menu-card">' +
+  '<button type="button" class="menu-item danger" id="withdraw"><span class="m-icon">🚪</span><span class="m-main">退会する<span class="m-sub">いつでも無料。お断りすることはありません</span></span>' + icon('chev', 'chev') + '</button>' +
+  '<button type="button" class="menu-item danger" id="delete"><span class="m-icon">🗑️</span><span class="m-main">データの削除を申請する<span class="m-sub">保存期間・法令上の保存義務を確認して処理します</span></span>' + icon('chev', 'chev') + '</button>' +
+  '</div>' +
+
+  '<div class="menu-card"><button type="button" class="menu-item" id="logout"><span class="m-icon">👋</span><span class="m-main">ログアウト（デモ）</span>' + icon('chev', 'chev') + '</button></div>';
+
+const addEmail = qs('#add-email');
+if (addEmail) addEmail.addEventListener('click', () => showToast('モックのため追加画面は省略しています', 'mail'));
+qs('#chg-pw').addEventListener('click', () => openDialog(
+  '<div class="gate"><div class="gate-icon">' + icon('lock') + '</div><h3>パスワードの変更</h3>' +
+  '<p style="text-align:left">メールがある方はメールで再設定できます。メールがない方は、再設定申請ののちWeChatビデオ通話で本人確認を行い、一時的な再設定手段をお渡しして、初回ログイン時に変更していただきます。担当者があなたのパスワードを知ることはありません。</p>' +
+  '<button type="button" class="btn btn-primary btn-block" onclick="closeOverlay()">閉じる</button></div>'
+));
+qs('#chg-lang').addEventListener('click', () => openDemoSheet());
+qs('#withdraw').addEventListener('click', () => openDialog(
+  '<div class="gate"><div class="gate-icon">🚪</div><h3>退会の確認</h3>' +
+  '<p style="text-align:left">退会すると次のようになります。<br><br>' +
+  '・新しいお知らせ・求人提案・動画共有・学校共有が止まります<br>' +
+  '・進行中の応募・面接・内定は、あなたの希望を確認して担当者が閉じます<br>' +
+  '・PR動画への新しいアクセスは即時停止します<br>' +
+  '・すでにダウンロードされた資料は回収できません<br>' +
+  '・データは種類ごとの保存期間にしたがって管理・削除されます<br><br>' +
+  '再入会は、本人確認と過去記録の扱いを確認したうえで手続します。</p>' +
+  '<button type="button" class="btn btn-danger-soft btn-block" onclick="closeOverlay();showToast(\'退会申請を受け付けました（モック）\',\'check\')">退会を申請する（モック）</button>' +
+  '<button type="button" class="btn btn-ghost btn-block btn-sm" onclick="closeOverlay()">やめておく</button></div>'
+));
+qs('#delete').addEventListener('click', () => openDialog(
+  '<div class="gate"><div class="gate-icon">🗑️</div><h3>削除申請</h3>' +
+  '<p style="text-align:left">個人情報の削除を申請できます。法令・契約上の保存義務がある記録（同意記録・監査記録など）は、保存期間の満了後に削除されます。申請の受付・実行の状況はお知らせでご連絡します。</p>' +
+  '<button type="button" class="btn btn-danger-soft btn-block" onclick="closeOverlay();showToast(\'削除申請を受け付けました（モック）\',\'check\')">削除を申請する（モック）</button>' +
+  '<button type="button" class="btn btn-ghost btn-block btn-sm" onclick="closeOverlay()">やめておく</button></div>'
+));
+qs('#logout').addEventListener('click', () => { setRole('guest'); location.href = '../index.html'; });
+</script>
+</body>
+</html>

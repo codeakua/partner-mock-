@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ダッシュボード｜パートナー管理（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="admin-root">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-page" id="page"></div>
+  </main>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script>
+initAdmin({ nav: 'index.html' });
+
+const overdueTasks = CONTACT_TASKS.filter(x => x.status === 'overdue').length;
+const expiredProps = PROPOSALS.filter(p => proposalStatus(p) === 'expired').length;
+const pendingProps = PROPOSALS.filter(p => proposalStatus(p) === 'pending').length;
+const idPending = MEMBERS.filter(m => m.identity === 'unverified' || m.identity === 'in_progress').length;
+const reapproval = JOBS.filter(j => j.approval === 'reapproval_needed').length;
+const secondWait = JOBS.filter(j => j.approval === 'first_approved').length;
+const openTickets = TICKETS.filter(x => x.status !== 'closed').length;
+
+qs('#page').innerHTML =
+  '<div class="admin-page-head"><div><h1>📊 ダッシュボード</h1>' +
+  '<p class="admin-page-desc">基準日: ' + MOCK_TODAY + '（モックの日付は固定です）</p></div>' +
+  '<div class="admin-head-actions"><button type="button" class="btn btn-outline" onclick="mockAction()">📤 日次レポート出力</button></div></div>' +
+
+  '<div class="admin-kpis">' +
+  '<div class="admin-kpi"><span>在籍会員</span><b>' + MEMBERS.filter(m => m.membership === 'active').length + '</b></div>' +
+  '<div class="admin-kpi"><span>本人確認 未完了</span><b>' + idPending + '</b></div>' +
+  '<div class="admin-kpi"><span>回答待ちの提案</span><b>' + pendingProps + '</b></div>' +
+  '<div class="admin-kpi is-alert"><span>期限超過・要対応</span><b>' + (overdueTasks + expiredProps + reapproval) + '</b></div>' +
+  '</div>' +
+
+  '<div class="admin-dash-grid">' +
+  '<div class="admin-panel"><h2>⏰ 期限超過・要対応</h2><div class="admin-todo">' +
+  '<a class="admin-todo-item" href="notices.html">外部連絡タスクの期限超過<b>' + overdueTasks + '</b></a>' +
+  '<a class="admin-todo-item" href="proposals.html">期限切れになった提案（再提案の要否確認）<b>' + expiredProps + '</b></a>' +
+  '<a class="admin-todo-item" href="jobs.html">重要項目変更による再承認待ち求人<b>' + reapproval + '</b></a>' +
+  '<a class="admin-todo-item" href="jobs.html">承認者の確認待ち求人（1人目承認済）<b>' + secondWait + '</b></a>' +
+  '<a class="admin-todo-item" href="tickets.html">対応中の相談・通報チケット<b>' + openTickets + '</b></a>' +
+  '<a class="admin-todo-item is-zero" href="shares.html">共有リンクの誤送信報告<b>0</b></a>' +
+  '</div></div>' +
+
+  '<div class="admin-panel"><h2>🕘 最近の操作（監査ログ）</h2><div class="admin-recent">' +
+  AUDIT.slice(0, 9).map(a =>
+    '<div class="admin-recent-row"><span>' + esc(a.actor) + '</span><span style="color:var(--text-sub)">' + esc(a.action) + '</span>' +
+    '<span class="admin-cell-sub" style="margin-top:0">' + esc(a.target) + '</span><time>' + esc(a.at) + '</time></div>'
+  ).join('') +
+  '</div><div class="admin-panel-foot"><a href="settings.html">監査ログをすべて見る →</a></div></div>' +
+  '</div>' +
+
+  '<div class="alert alert-warn">⛔ 建設業務の求人1件（サンプル建設工業）は、適法な紹介主体・経路の証憑が未承認のため提案がブロックされています。<a href="jobs.html" style="font-weight:800; text-decoration:underline">求人マスターで確認 →</a></div>';
+</script>
+</body>
+</html>

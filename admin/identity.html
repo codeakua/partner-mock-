@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>本人確認｜パートナー管理（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="admin-root">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-page" id="page"></div>
+  </main>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script>
+initAdmin({ nav: 'identity.html' });
+
+const queue = MEMBERS.filter(m => m.identity !== 'verified');
+
+qs('#page').innerHTML =
+  '<div class="admin-page-head"><div><h1>🪪 本人確認</h1>' +
+  '<p class="admin-page-desc">基本方式はWeChatビデオ通話（Zoom・対面も可）。顔と公的身分証の氏名・生年月日を照合します。録画は必須ではなく、確認方法・日時・担当者・結果・否認理由を記録します。</p></div></div>' +
+
+  '<div class="admin-panel"><h2>確認待ちキュー（' + queue.length + '名）</h2>' +
+  '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
+  '<th>会員</th><th>WeChat</th><th>連絡可能時間</th><th>状態</th><th>操作</th>' +
+  '</tr></thead><tbody>' +
+  queue.map(m =>
+    '<tr class="admin-row"><td>' + memberCell(m.id) + '</td>' +
+    '<td class="nowrap"><span class="wechat-chip">' + icon('message') + esc(m.wechat) + '</span></td>' +
+    '<td>' + esc(m.contactTime || '—') + '</td>' +
+    '<td>' + stateChip('identity', m.identity) + '</td>' +
+    '<td><div class="admin-row-actions">' +
+    '<button type="button" class="btn btn-outline btn-sm" data-rec="' + m.id + '">結果を記録</button>' +
+    '<button type="button" class="btn btn-ghost btn-sm" onclick="mockAction(\'連絡タスクを作成しました（モック）\')">日程調整タスク</button>' +
+    '</div></td></tr>'
+  ).join('') + '</tbody></table></div></div>' +
+
+  '<div class="admin-panel"><h2>記録の例（完了済み）</h2>' +
+  '<div class="admin-detail-grid"><div><h4>李 明さん（P-20260712-0001）</h4><dl>' +
+  '<dt>方式</dt><dd>WeChatビデオ通話</dd>' +
+  '<dt>確認日時</dt><dd>2026-07-15 13:00</dd>' +
+  '<dt>確認者</dt><dd>佐藤（サンプル）</dd>' +
+  '<dt>結果</dt><dd>確認済み（旅券と照合）</dd>' +
+  '<dt>録画</dt><dd>なし（必須ではありません）</dd></dl></div>' +
+  '<div><h4>記録される項目</h4><dl>' +
+  '<dt>必須</dt><dd>方式・日時・担当者・結果</dd>' +
+  '<dt>否認時</dt><dd>否認理由・再審査の経路</dd>' +
+  '<dt>監査</dt><dd>すべて監査ログに記録</dd></dl></div>' +
+  '<div><h4>あわせて行う原本確認</h4><dl>' +
+  '<dt>紹介準備まで</dt><dd>旅券・在留カード・資格証明の原本確認を別途実施</dd></dl></div>' +
+  '</div></div>';
+
+qsa('[data-rec]').forEach(b => b.addEventListener('click', () => {
+  const m = memberOf(b.dataset.rec);
+  const ov = openDialog(
+    '<div style="text-align:left"><h3 style="font-size:16px; font-weight:900; margin-bottom:12px">本人確認の結果を記録: ' + esc(m.name) + '</h3>' +
+    '<div class="field" style="margin-bottom:12px"><span>方式</span><select class="input"><option>WeChatビデオ通話</option><option>Zoom</option><option>対面</option></select></div>' +
+    '<div class="field" style="margin-bottom:12px"><span>結果</span><select class="input"><option>確認済み</option><option>否認（理由を記録）</option><option>再調整</option></select></div>' +
+    '<div class="field" style="margin-bottom:12px"><span>メモ（照合した身分証など）</span><textarea class="input"></textarea></div>' +
+    '<button type="button" class="btn btn-primary btn-block" id="rec-save">記録する（確認者: 佐藤）</button></div>'
+  );
+  qs('#rec-save', ov).addEventListener('click', () => { closeOverlay(); showToast('記録しました（モック・監査ログに残ります）', 'check'); });
+}));
+</script>
+</body>
+</html>

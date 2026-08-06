@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>相談・通報チケット｜パートナー管理（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="admin-root">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-page" id="page"></div>
+  </main>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script>
+initAdmin({ nav: 'tickets.html' });
+
+const ST = { in_progress: ['対応中', 'on'], responded: ['一次対応済み', 'good'], closed: ['終了', 'off'], open: ['受付', 'warn'] };
+
+qs('#page').innerHTML =
+  '<div class="admin-page-head"><div><h1>🎫 相談・通報チケット</h1>' +
+  '<p class="admin-page-desc">匿名の通報は受け付けません。会員はログイン本人が自動記録され、非会員は氏名と連絡手段が必須です。一次対応は5営業日以内。</p></div></div>' +
+
+  '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
+  '<th>チケット</th><th>通報・相談者</th><th>分類</th><th>緊急度</th><th>受付日</th><th>一次対応期限</th><th>状態</th><th></th>' +
+  '</tr></thead><tbody>' +
+  TICKETS.map(tk =>
+    '<tr class="admin-row"><td class="nowrap"><b>' + tk.id + '</b></td>' +
+    '<td>' + (tk.memberId ? memberCell(tk.memberId) :
+      '<b>' + esc(tk.name) + '</b><span class="admin-cell-sub">非会員｜' + esc(tk.contact || '') + (tk.idNote ? '｜' + esc(tk.idNote) : '') + '</span>') + '</td>' +
+    '<td class="nowrap">' + (tk.category.indexOf('金銭') >= 0 ? '🚨 ' : '') + esc(tk.category) + '</td>' +
+    '<td>' + aBadge(tk.urgency, tk.urgency === '高' ? 'danger' : 'off') + '</td>' +
+    '<td class="nowrap">' + esc(tk.openedAt) + '</td>' +
+    '<td class="nowrap">' + esc(tk.slaDue) + '</td>' +
+    '<td>' + aBadge(ST[tk.status][0], ST[tk.status][1]) + '</td>' +
+    '<td><span class="admin-cell-link" data-tk="' + tk.id + '">対応記録</span></td></tr>'
+  ).join('') + '</tbody></table></div>' +
+
+  '<div class="alert alert-warn" style="margin-top:16px">🚨 金銭要求の通報は緊急度「高」で受け付け、まず「支払わないでください」と伝えたうえでWeChat等で事情を聞き取ります。解決の保証はせず、可能な支援と案内を行います。閲覧権限は担当者・承認者に限定されます。</div>';
+
+qsa('[data-tk]').forEach(b => b.addEventListener('click', () => {
+  const tk = TICKETS.find(x => x.id === b.dataset.tk);
+  openDialog(
+    '<div style="text-align:left; max-height:70dvh; overflow-y:auto"><h3 style="font-size:15.5px; font-weight:900; margin-bottom:4px">' + esc(tk.title) + '</h3>' +
+    '<p class="hint" style="margin-bottom:12px">' + tk.id + '｜担当: ' + esc(tk.staff) + '</p>' +
+    tk.log.map(l =>
+      '<div style="padding:8px 0; border-bottom:1px solid var(--line); font-size:12.5px">' +
+      '<b>' + esc(l.who) + '</b> <span style="color:var(--text-faint); font-size:11px">' + esc(l.at) + '</span><br>' + esc(l.text) + '</div>'
+    ).join('') +
+    '<div style="display:flex; gap:8px; margin-top:14px">' +
+    '<button type="button" class="btn btn-outline btn-sm" onclick="mockAction(\'対応を記録しました（モック）\')">対応を記録</button>' +
+    (tk.status !== 'closed' ? '<button type="button" class="btn btn-ghost btn-sm" onclick="mockAction(\'終了理由を記録してクローズしました（モック）\')">クローズ</button>' : '') +
+    '<button type="button" class="btn btn-primary btn-sm" style="margin-left:auto" onclick="closeOverlay()">閉じる</button></div></div>'
+  );
+}));
+</script>
+</body>
+</html>

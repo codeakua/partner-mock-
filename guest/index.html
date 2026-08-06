@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>候補者資料の閲覧（企業様用）｜パートナー求職会員Webシステム（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="shell">
+  <div class="ext-ribbon">🏢 求人企業様用の限定画面です（発行された宛先の方のみ）</div>
+
+  <div class="auth-wrap">
+    <div class="auth-logo">
+      <span class="brand-mark">🔗</span>
+      <h1>候補者資料の閲覧</h1>
+      <p>株式会社パートナーからご案内した候補者資料を、期限付きで閲覧いただけます。</p>
+    </div>
+
+    <div id="step-email">
+      <div class="field">
+        <label class="label">ご案内メールを受け取ったメールアドレス<span class="req">必須</span></label>
+        <input class="input" id="g-email" type="email" placeholder="s.suzuki@example.co.jp">
+        <p class="hint">共有リンクは宛先として指名されたメールアドレスの方だけが利用できます。</p>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="send-code">確認コードを送信</button>
+    </div>
+
+    <div id="step-code" hidden>
+      <p style="text-align:center; font-size:13px; margin-bottom:14px">メールに届いた<b>6桁の確認コード</b>を入力してください。<br><span style="color:var(--text-sub); font-size:11.5px">（モックのため、どの6桁でも進めます。例: 123456）</span></p>
+      <div class="code-boxes" id="code-boxes"></div>
+      <input id="code-input" inputmode="numeric" maxlength="6" style="position:absolute; opacity:0; pointer-events:none">
+      <div style="margin-top:18px">
+        <button type="button" class="btn btn-primary btn-block" id="verify" disabled>認証して資料を開く</button>
+      </div>
+      <p class="hint" style="text-align:center; margin-top:12px">同じ端末では、有効期限内の再認証は簡略化されます。</p>
+    </div>
+
+    <div class="note-box" style="margin-top:26px">閲覧・ダウンロードの操作は宛先ごとに記録され、候補者本人にも共有状況が表示されます。資料の取扱いには十分ご注意ください。</div>
+  </div>
+</div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+initPage({ chrome: 'external', lang: false });
+
+let code = '';
+function renderBoxes() {
+  qs('#code-boxes').innerHTML = Array.from({ length: 6 }, (_, i) =>
+    '<div class="code-box ' + (i < code.length ? 'filled' : '') + '">' + (code[i] || '') + '</div>'
+  ).join('');
+  qs('#verify').disabled = code.length !== 6;
+}
+
+qs('#send-code').addEventListener('click', () => {
+  const v = qs('#g-email').value.trim();
+  if (!v || v.indexOf('@') < 0) { showToast('メールアドレスを入力してください', 'alert'); return; }
+  qs('#step-email').hidden = true;
+  qs('#step-code').hidden = false;
+  showToast('確認コードを送信しました（モック）', 'mail');
+  renderBoxes();
+  qs('#code-input').focus();
+  document.addEventListener('keydown', e => {
+    if (qs('#step-code').hidden) return;
+    if (/^[0-9]$/.test(e.key) && code.length < 6) { code += e.key; renderBoxes(); }
+    if (e.key === 'Backspace') { code = code.slice(0, -1); renderBoxes(); }
+  });
+  qs('#code-boxes').addEventListener('click', () => {
+    /* モバイル向け: 数字キーボードを開く */
+    const inp = qs('#code-input');
+    inp.focus();
+    inp.oninput = () => { code = inp.value.replace(/\D/g, '').slice(0, 6); renderBoxes(); };
+  });
+});
+
+qs('#verify').addEventListener('click', () => {
+  try { localStorage.setItem('pt_guest', '1'); } catch (e) {}
+  setRole('company');
+  showToast('認証しました（アクセスは記録されます）', 'check');
+  setTimeout(() => location.href = 'materials.html', 600);
+});
+</script>
+</body>
+</html>
