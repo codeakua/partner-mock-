@@ -28,6 +28,7 @@
     <a class="login-link" id="topbar-login" href="login.html" data-i18n="common.login"></a>
   </header>
 
+  <!-- ヒーロー: 対象者の呼びかけ（募集案内の見出しに対応） -->
   <section class="hero">
     <span class="hero-sticker" style="right:18px; top:74px; animation-delay:.2s">🗼</span>
     <span class="hero-sticker" style="right:64px; top:150px; font-size:20px; animation-delay:1.1s">✨</span>
@@ -38,14 +39,80 @@
     <div class="hero-cta" id="hero-cta"></div>
   </section>
 
+  <!-- 1. 費用（最重要メッセージ） -->
   <h2 class="sec-h" style="margin-top:28px" data-i18n="landing.freeTitle"></h2>
   <div class="trust-card reveal">
     <div class="trust-row" data-i18n="landing.free1"></div>
     <div class="trust-row" data-i18n="landing.free2"></div>
     <div class="trust-row" data-i18n="landing.free3"></div>
+    <div class="trust-row" data-i18n="landing.free4"></div>
     <p class="trust-note" data-i18n="landing.freeNote"></p>
+    <div style="margin-top:12px">
+      <a class="btn btn-ghost btn-sm" href="fees.html" data-i18n="landing.feesLink"></a>
+    </div>
   </div>
 
+  <!-- 2. こんな方が登録できます -->
+  <h2 class="sec-h" data-i18n="landing.eligTitle"></h2>
+  <ul class="elig reveal">
+    <li data-i18n="landing.elig1"></li>
+    <li data-i18n="landing.elig2"></li>
+    <li data-i18n="landing.elig3"></li>
+    <li data-i18n="landing.elig4"></li>
+    <li data-i18n="landing.elig5"></li>
+  </ul>
+  <p class="elig-note" data-i18n="landing.eligNote"></p>
+  <div style="padding:12px 16px 0">
+    <a class="btn btn-outline btn-block btn-sm" href="about.html" data-i18n="landing.eligLink"></a>
+  </div>
+
+  <!-- 3. 無料でできること（担当者による支援） -->
+  <h2 class="sec-h" data-i18n="landing.svcTitle"></h2>
+  <div class="svc">
+    <div class="svc-item reveal">
+      <div class="svc-emoji">💼</div>
+      <div class="svc-body">
+        <h3 data-i18n="landing.svc1.title"></h3>
+        <p data-i18n="landing.svc1.desc"></p>
+      </div>
+    </div>
+    <div class="svc-item reveal">
+      <div class="svc-emoji">🗓️</div>
+      <div class="svc-body">
+        <h3 data-i18n="landing.svc2.title"></h3>
+        <p data-i18n="landing.svc2.desc"></p>
+      </div>
+    </div>
+    <div class="svc-item reveal">
+      <div class="svc-emoji">🛂</div>
+      <div class="svc-body">
+        <h3 data-i18n="landing.svc3.title"></h3>
+        <p data-i18n="landing.svc3.desc"></p>
+      </div>
+    </div>
+    <div class="svc-item reveal">
+      <div class="svc-emoji">🏠</div>
+      <div class="svc-body">
+        <h3 data-i18n="landing.svc4.title"></h3>
+        <p data-i18n="landing.svc4.desc"></p>
+      </div>
+    </div>
+  </div>
+  <p class="elig-note" data-i18n="landing.svcNote"></p>
+  <div style="padding:12px 16px 0">
+    <a class="btn btn-outline btn-block btn-sm" href="services.html" data-i18n="landing.svcLink"></a>
+  </div>
+
+  <!-- 4. 中国語で相談できます -->
+  <div class="lang-card reveal" style="margin-top:22px">
+    <div class="lc-emoji">🗣️</div>
+    <div>
+      <h3 data-i18n="landing.langTitle"></h3>
+      <p data-i18n="landing.langDesc"></p>
+    </div>
+  </div>
+
+  <!-- 5. 会員サイトでできること（システム機能） -->
   <h2 class="sec-h" data-i18n="landing.featTitle"></h2>
   <div class="features">
     <div class="feature reveal">
@@ -70,6 +137,7 @@
     </div>
   </div>
 
+  <!-- 6. 登録から働き始めるまで -->
   <h2 class="sec-h" data-i18n="landing.flowTitle"></h2>
   <div class="how">
     <div class="how-step reveal">
@@ -88,17 +156,67 @@
       <div class="how-num">4</div>
       <div class="how-body"><h3 data-i18n="landing.flow4.title"></h3><p data-i18n="landing.flow4.desc"></p></div>
     </div>
+    <div class="how-step reveal">
+      <div class="how-num">5</div>
+      <div class="how-body"><h3 data-i18n="landing.flow5.title"></h3><p data-i18n="landing.flow5.desc"></p></div>
+    </div>
   </div>
   <div style="padding:14px 16px 0">
     <a class="btn btn-outline btn-block btn-sm" href="flow.html" data-i18n="landing.flowMore"></a>
   </div>
 
+  <!-- 7. 学びたい方には（外部の教育サービス） -->
   <h2 class="sec-h" data-i18n="landing.eduTitle"></h2>
   <div class="card-sec reveal" style="margin-top:0">
     <p class="desc" style="font-size:12.5px; color:var(--text-sub)" data-i18n="landing.eduDesc"></p>
     <div style="margin-top:12px">
       <a class="btn btn-ghost btn-sm" href="school-relation.html" data-i18n="landing.eduLink"></a>
     </div>
+  </div>
+
+  <!-- 8. お申込み・お問い合わせ（連絡先は確定後に掲載する） -->
+  <h2 class="sec-h" data-i18n="landing.contactTitle"></h2>
+  <div class="contact-card reveal">
+    <p class="contact-lead" data-i18n="landing.contactLead"></p>
+    <div class="ct-list">
+      <div class="ct-row">
+        <div class="ct-icon">📞</div>
+        <span class="ct-label" data-i18n="landing.contactTel"></span>
+        <span class="ct-pending" data-i18n="landing.contactPending"></span>
+      </div>
+      <div class="ct-row">
+        <div class="ct-icon">✉️</div>
+        <span class="ct-label" data-i18n="landing.contactMail"></span>
+        <span class="ct-pending" data-i18n="landing.contactPending"></span>
+      </div>
+      <div class="ct-row">
+        <div class="ct-icon">💬</div>
+        <span class="ct-label" data-i18n="landing.contactLine"></span>
+        <span class="ct-pending" data-i18n="landing.contactPending"></span>
+      </div>
+      <div class="ct-row">
+        <div class="ct-icon">🌐</div>
+        <span class="ct-label" data-i18n="landing.contactWeb"></span>
+        <span class="ct-pending" data-i18n="landing.contactPending"></span>
+      </div>
+    </div>
+    <p class="contact-note" data-i18n="landing.contactNote"></p>
+    <div style="margin-top:12px">
+      <a class="btn btn-ghost btn-sm" href="contact.html" data-i18n="landing.contactLink"></a>
+    </div>
+  </div>
+
+  <!-- 9. くわしく知る（全公開ページへの導線） -->
+  <h2 class="sec-h" data-i18n="landing.linksTitle"></h2>
+  <div class="link-grid">
+    <a class="link-item" href="about.html"><span class="li-emoji">🤝</span><span data-i18n="landing.link.about"></span></a>
+    <a class="link-item" href="services.html"><span class="li-emoji">🧰</span><span data-i18n="landing.link.services"></span></a>
+    <a class="link-item" href="flow.html"><span class="li-emoji">🗺️</span><span data-i18n="landing.link.flow"></span></a>
+    <a class="link-item" href="fees.html"><span class="li-emoji">🈚</span><span data-i18n="landing.link.fees"></span></a>
+    <a class="link-item" href="faq.html"><span class="li-emoji">❓</span><span data-i18n="landing.link.faq"></span></a>
+    <a class="link-item" href="school-relation.html"><span class="li-emoji">📚</span><span data-i18n="landing.link.school"></span></a>
+    <a class="link-item" href="contact.html"><span class="li-emoji">🛡️</span><span data-i18n="landing.link.contact"></span></a>
+    <a class="link-item" href="legal.html"><span class="li-emoji">📄</span><span data-i18n="landing.link.legal"></span></a>
   </div>
 
   <div class="note-box" data-i18n="landing.note"></div>

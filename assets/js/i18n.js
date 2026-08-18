@@ -56,16 +56,49 @@ const I18N = {
     'guard.home': 'トップへ戻る',
 
     /* ---- トップ（index.html） ---- */
-    'landing.badge': '特定技能ではたらく人のための会員サイト',
-    'app.tagline': '日本での就職を、\nひとりにしない。',
-    'landing.heroSub': '株式会社パートナーの求職会員になると、専任担当者があなたの状況に合わせて求人を個別にご提案。登録から就労開始まで、ひとつの画面で確認できます。',
+    'landing.badge': 'お仕事さがし・無料会員 募集中',
+    'app.tagline': '日本で働きたい方、\n仕事を変えたい方へ。',
+    'landing.heroSub': '株式会社パートナーの求職会員は登録無料。専任の担当者が、あなたの希望に合う会社をさがし、面接・入社の手続き・働き始めたあとの生活まで、日本語と中国語でお手伝いします。',
     'landing.haveAccount': 'アカウントをお持ちの方は',
+
+    /* 費用 */
     'landing.freeTitle': '費用の心配はいりません',
     'landing.free1': '登録料・会費は無料',
     'landing.free2': '紹介料・保証金・違約金なし',
-    'landing.free3': '金銭を要求されたら相談窓口へ',
-    'landing.freeNote': '株式会社パートナーが求職者の方からお金をいただくことはありません。仲介者などから金銭を要求された場合は、そのまま支払わず「相談・通報」からご連絡ください。',
-    'landing.featTitle': 'このサイトでできること',
+    'landing.free3': '費用は会社（雇う側）が払います',
+    'landing.free4': '金銭を要求されたら相談窓口へ',
+    'landing.freeNote': 'お仕事が決まっても、株式会社パートナーが求職者の方からお金をいただくことはありません。仲介者などから金銭を要求された場合は、そのまま支払わず「相談・通報」からご連絡ください。',
+    'landing.feesLink': '費用のページを見る',
+
+    /* 対象者 */
+    'landing.eligTitle': 'こんな方が登録できます',
+    'landing.elig1': '特定技能の在留資格をお持ちの方',
+    'landing.elig2': 'これから特定技能の試験を受ける方',
+    'landing.elig3': '技能実習・育成就労を終えて、特定技能で働きたい方',
+    'landing.elig4': 'いま日本で働いていて、仕事を変えたい方',
+    'landing.elig5': '中国から日本へ働きに来たい方',
+    'landing.eligNote': '資格を取る前でも登録できます。招待コードは不要です。日本在住の方も、中国在住の方も直接お申し込みいただけます。',
+    'landing.eligLink': 'パートナー求職会員とは',
+
+    /* 無料でできること（担当者による支援） */
+    'landing.svcTitle': '無料でできること',
+    'landing.svc1.title': 'お仕事の紹介',
+    'landing.svc1.desc': 'あなたの希望（仕事の種類・場所・給料）に合う会社をさがします。',
+    'landing.svc2.title': '面接のお手伝い',
+    'landing.svc2.desc': '面接日の調整、履歴書の書き方のご案内、面接時の通訳。',
+    'landing.svc3.title': '入社の手続き',
+    'landing.svc3.desc': '在留資格（ビザ）申請のご案内、住むところ探しのお手伝い。',
+    'landing.svc4.title': '働き始めてから',
+    'landing.svc4.desc': '生活の相談、役所の手続き、病院に行くときの通訳など。',
+    'landing.svcNote': '登録も相談も、すべて無料です。',
+    'landing.svcLink': 'サービスの詳細を見る',
+
+    /* 中国語対応 */
+    'landing.langTitle': '中国語で相談できます',
+    'landing.langDesc': '中国語がわかるスタッフがいます。日本語がまだ上手でなくても大丈夫です。安心してご相談ください。',
+
+    /* 会員サイトの機能 */
+    'landing.featTitle': '会員サイトでできること',
     'landing.f1.title': '状況をひとつの画面で',
     'landing.f1.desc': '資格・書類・紹介準備・選考状況をいつでも確認できます。',
     'landing.f2.title': 'あなただけの求人提案',
@@ -74,24 +107,53 @@ const I18N = {
     'landing.f3.desc': '履歴書やPR動画は一度作れば、同意のうえで必要な先に共有できます。',
     'landing.f4.title': '困ったときの相談・通報',
     'landing.f4.desc': '就職の相談も、金銭要求の通報も、担当者が本人確認のうえ対応します。',
-    'landing.flowTitle': '登録から就労まで',
+
+    /* 流れ */
+    'landing.flowTitle': '登録から働き始めるまで',
     'landing.flow1.title': '会員登録（無料）',
-    'landing.flow1.desc': 'メールアドレスがなくても登録できます。',
-    'landing.flow2.title': '本人確認',
-    'landing.flow2.desc': 'WeChatビデオ通話で本人確認を行います。',
-    'landing.flow3.title': '求人の個別提案',
-    'landing.flow3.desc': '希望条件に合う求人を担当者が提案。回答はあなたが決めます。',
-    'landing.flow4.title': '面接・内定・就労開始',
-    'landing.flow4.desc': 'Zoom面接から在留手続まで、次にやることを案内します。',
+    'landing.flow1.desc': 'スマートフォンから約5分。メールアドレスがなくても登録できます。',
+    'landing.flow2.title': '面談・本人確認',
+    'landing.flow2.desc': 'WeChatビデオ通話で、希望する仕事・場所・給料を伺いながら本人確認を行います。',
+    'landing.flow3.title': 'お仕事の紹介・面接',
+    'landing.flow3.desc': '担当者が条件に合う求人を個別に提案。面接は原則Zoomで、希望すれば通訳が同席します。',
+    'landing.flow4.title': '書類とビザの手続き',
+    'landing.flow4.desc': '内定後、必要な書類と在留資格の手続きの進め方をご案内します。',
+    'landing.flow5.title': '入社。そのあとも。',
+    'landing.flow5.desc': '働き始めたあとも、生活の相談や手続きのお手伝いを続けます。',
     'landing.flowMore': '詳しい流れを見る',
+
+    /* 教育 */
     'landing.eduTitle': '学びたい方には',
     'landing.eduDesc': '日本語などを学びたい方には、外部の教育サービス「新我学堂」（日中交流センター有限会社）をご案内できます。案内を受けるかどうかはあなたの自由で、就職の紹介とは関係ありません。',
     'landing.eduLink': '新我学堂との関係を見る',
+
+    /* 申込み・問い合わせ（連絡先は確定後に掲載） */
+    'landing.contactTitle': 'お申込み・お問い合わせ',
+    'landing.contactLead': '下記のいずれかから「無料会員に登録したい」とお伝えください。このサイトからそのまま会員登録することもできます。',
+    'landing.contactTel': '電話',
+    'landing.contactMail': 'メール',
+    'landing.contactLine': 'LINE ID',
+    'landing.contactWeb': 'ホームページ',
+    'landing.contactPending': '準備中',
+    'landing.contactNote': '連絡先は準備中です。決まりしだいこの欄に掲載します。それまでのお問い合わせは「相談・通報」からお願いします。',
+    'landing.contactLink': '相談・通報から連絡する',
+
+    /* リンク集 */
+    'landing.linksTitle': 'くわしく知る',
+    'landing.link.about': 'パートナー求職会員とは',
+    'landing.link.services': '利用できるサービス',
+    'landing.link.flow': '登録から就労までの流れ',
+    'landing.link.fees': '費用と金銭要求',
+    'landing.link.faq': 'よくある質問',
+    'landing.link.school': '新我学堂との関係',
+    'landing.link.contact': '相談・通報',
+    'landing.link.legal': '規約・法的表示',
+
     'landing.note': 'このサイトは公開求人を検索するサイトではありません。会員になると、株式会社パートナーがあなたの状況に合わせて求人を個別にご提案します。',
     'op.title': '運営会社',
     'op.name': '株式会社パートナー',
-    'op.license': '有料職業紹介事業 許可番号: 掲載準備中',
-    'op.notice': '職業紹介に関する法定表示は準備中です',
+    'op.license': '有料職業紹介事業 許可番号: 11-ユ-301340',
+    'op.notice': '手数料表・苦情処理などの法定表示は準備中です',
 
     /* ---- ログイン（login.html） ---- */
     'login.title': 'おかえりなさい',
@@ -304,16 +366,49 @@ const I18N = {
     'guard.home': '返回首页',
 
     /* ---- トップ ---- */
-    'landing.badge': '面向特定技能工作者的会员网站',
-    'app.tagline': '在日本求职，\n不再是一个人。',
-    'landing.heroSub': '成为株式会社パートナー的求职会员后，专属负责人将根据您的情况为您单独推荐职位。从注册到开始工作，都可以在一个页面中确认。',
+    'landing.badge': '找工作·免费会员 招募中',
+    'app.tagline': '想在日本工作、\n想换工作的您。',
+    'landing.heroSub': '株式会社パートナー的求职会员，注册免费。专属负责人会为您寻找符合希望的公司，并用日语和中文协助您完成面试、入职手续，以及开始工作以后的生活。',
     'landing.haveAccount': '已有账号？',
+
+    /* 費用 */
     'landing.freeTitle': '不需要担心费用',
     'landing.free1': '注册费·会费均免费',
     'landing.free2': '不收介绍费·保证金·违约金',
-    'landing.free3': '如被要求付钱，请联系咨询窗口',
-    'landing.freeNote': '株式会社パートナー不会向求职者收取任何费用。如果中介等向您要钱，请不要支付，并通过「咨询·举报」联系我们。',
-    'landing.featTitle': '在这个网站可以做什么',
+    'landing.free3': '费用由录用您的公司（雇主）支付',
+    'landing.free4': '如被要求付钱，请联系咨询窗口',
+    'landing.freeNote': '即使找到工作，株式会社パートナー也不会向求职者收取任何费用。如果中介等向您要钱，请不要支付，并通过「咨询·举报」联系我们。',
+    'landing.feesLink': '查看费用页面',
+
+    /* 対象者 */
+    'landing.eligTitle': '以下情况都可以注册',
+    'landing.elig1': '持有特定技能在留资格的人',
+    'landing.elig2': '今后准备参加特定技能考试的人',
+    'landing.elig3': '结束技能实习·育成就劳，希望以特定技能工作的人',
+    'landing.elig4': '现在在日本工作，希望换工作的人',
+    'landing.elig5': '希望从中国来日本工作的人',
+    'landing.eligNote': '取得资格之前也可以注册。不需要邀请码。居住在日本或中国的人都可以直接申请。',
+    'landing.eligLink': '什么是パートナー求职会员',
+
+    /* 無料でできること */
+    'landing.svcTitle': '免费提供的支持',
+    'landing.svc1.title': '介绍工作',
+    'landing.svc1.desc': '根据您的希望（工作种类·地点·工资）为您寻找合适的公司。',
+    'landing.svc2.title': '面试的协助',
+    'landing.svc2.desc': '调整面试日程、指导简历写法、面试时提供翻译。',
+    'landing.svc3.title': '入职手续',
+    'landing.svc3.desc': '在留资格（签证）申请的指导、协助寻找住处。',
+    'landing.svc4.title': '开始工作以后',
+    'landing.svc4.desc': '生活方面的咨询、政府机关的手续、去医院时的翻译等。',
+    'landing.svcNote': '注册和咨询，全部免费。',
+    'landing.svcLink': '查看服务详情',
+
+    /* 中国語対応 */
+    'landing.langTitle': '可以用中文咨询',
+    'landing.langDesc': '我们有懂中文的工作人员。即使日语还不熟练也没关系，请放心咨询。',
+
+    /* 会員サイトの機能 */
+    'landing.featTitle': '会员网站的功能',
     'landing.f1.title': '状态一目了然',
     'landing.f1.desc': '资格、材料、推荐准备、选考状态随时可查。',
     'landing.f2.title': '专属职位提案',
@@ -322,24 +417,53 @@ const I18N = {
     'landing.f3.desc': '简历和PR视频只需制作一次，经您同意后即可共享给需要的一方。',
     'landing.f4.title': '遇到困难时的咨询·举报',
     'landing.f4.desc': '求职咨询或金钱要求的举报，负责人会在确认本人身份后处理。',
+
+    /* 流れ */
     'landing.flowTitle': '从注册到开始工作',
     'landing.flow1.title': '注册会员（免费）',
-    'landing.flow1.desc': '没有邮箱也可以注册。',
-    'landing.flow2.title': '身份确认',
-    'landing.flow2.desc': '通过微信视频通话确认本人身份。',
-    'landing.flow3.title': '职位单独提案',
-    'landing.flow3.desc': '负责人推荐符合您条件的职位，是否接受由您决定。',
-    'landing.flow4.title': '面试·内定·开始工作',
-    'landing.flow4.desc': '从Zoom面试到在留手续，逐步告诉您接下来要做什么。',
+    'landing.flow1.desc': '用手机约5分钟。没有邮箱也可以注册。',
+    'landing.flow2.title': '面谈·身份确认',
+    'landing.flow2.desc': '通过微信视频通话，一边询问您希望的工作·地点·工资，一边确认本人身份。',
+    'landing.flow3.title': '介绍工作·面试',
+    'landing.flow3.desc': '负责人单独推荐符合条件的职位。面试原则上通过Zoom进行，需要时可安排翻译同席。',
+    'landing.flow4.title': '材料与签证手续',
+    'landing.flow4.desc': '内定后，为您说明所需材料和在留资格手续的办理方法。',
+    'landing.flow5.title': '入职，以及之后。',
+    'landing.flow5.desc': '开始工作以后，我们也会继续提供生活咨询和手续方面的协助。',
     'landing.flowMore': '查看详细流程',
+
+    /* 教育 */
     'landing.eduTitle': '想学习的朋友',
     'landing.eduDesc': '想学习日语等的会员，我们可以介绍外部教育服务「新我学堂」（日中交流センター有限会社运营）。是否接受介绍完全由您决定，与职业介绍无关。',
     'landing.eduLink': '查看与新我学堂的关系',
+
+    /* 申込み・問い合わせ */
+    'landing.contactTitle': '申请·咨询',
+    'landing.contactLead': '请通过以下任一方式告诉我们「想注册免费会员」。也可以直接在本网站注册。',
+    'landing.contactTel': '电话',
+    'landing.contactMail': '邮箱',
+    'landing.contactLine': 'LINE ID',
+    'landing.contactWeb': '官方网站',
+    'landing.contactPending': '准备中',
+    'landing.contactNote': '联系方式正在准备中，确定后会刊登在此处。在此之前，请通过「咨询·举报」与我们联系。',
+    'landing.contactLink': '通过咨询·举报联系',
+
+    /* リンク集 */
+    'landing.linksTitle': '了解更多',
+    'landing.link.about': '什么是パートナー求职会员',
+    'landing.link.services': '可以使用的服务',
+    'landing.link.flow': '从注册到就业的流程',
+    'landing.link.fees': '费用与金钱要求',
+    'landing.link.faq': '常见问题',
+    'landing.link.school': '与新我学堂的关系',
+    'landing.link.contact': '咨询·举报',
+    'landing.link.legal': '条款·法定信息',
+
     'landing.note': '本网站不是搜索公开职位的网站。成为会员后，株式会社パートナー将根据您的情况单独推荐职位。',
     'op.title': '运营公司',
     'op.name': '株式会社パートナー',
-    'op.license': '收费职业介绍事业 许可编号: 准备刊登中',
-    'op.notice': '有关职业介绍的法定信息正在准备中',
+    'op.license': '收费职业介绍事业 许可编号: 11-ユ-301340',
+    'op.notice': '手续费表·投诉处理等法定信息正在准备中',
 
     /* ---- ログイン ---- */
     'login.title': '欢迎回来',
