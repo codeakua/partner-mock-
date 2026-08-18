@@ -124,7 +124,7 @@ const I18N = {
 
     /* 教育 */
     'landing.eduTitle': '学びたい方には',
-    'landing.eduDesc': '日本語などを学びたい方には、外部の教育サービス「新我学堂」（日中交流センター有限会社）をご案内できます。案内を受けるかどうかはあなたの自由で、就職の紹介とは関係ありません。',
+    'landing.eduDesc': '日本語などを学びたい方には、外部の教育サービス「新我学堂」（日中交流センター有限会社）が「こういうサービスがあります」というご紹介だけを行います。運営は株式会社パートナーとは別の会社で、受講内容・料金・お申込みは新我学堂から直接ご案内します。案内を受けるかどうかはあなたの自由で、就職の紹介とは関係ありません。',
     'landing.eduLink': '新我学堂との関係を見る',
 
     /* 申込み・問い合わせ（連絡先は確定後に掲載） */
@@ -132,8 +132,7 @@ const I18N = {
     'landing.contactLead': '下記のいずれかから「無料会員に登録したい」とお伝えください。このサイトからそのまま会員登録することもできます。',
     'landing.contactTel': '電話',
     'landing.contactMail': 'メール',
-    'landing.contactLine': 'LINE ID',
-    'landing.contactWeb': 'ホームページ',
+    'landing.contactWechat': 'WeChat ID',
     'landing.contactPending': '準備中',
     'landing.contactNote': '連絡先は準備中です。決まりしだいこの欄に掲載します。それまでのお問い合わせは「相談・通報」からお願いします。',
     'landing.contactLink': '相談・通報から連絡する',
@@ -434,7 +433,7 @@ const I18N = {
 
     /* 教育 */
     'landing.eduTitle': '想学习的朋友',
-    'landing.eduDesc': '想学习日语等的会员，我们可以介绍外部教育服务「新我学堂」（日中交流センター有限会社运营）。是否接受介绍完全由您决定，与职业介绍无关。',
+    'landing.eduDesc': '想学习日语等的会员，我们只做「有这样一项服务」的介绍，服务方为外部教育机构「新我学堂」（日中交流センター有限会社运营），与株式会社パートナー是不同的公司。课程内容、费用和报名均由新我学堂直接向您说明。是否接受介绍完全由您决定，与职业介绍无关。',
     'landing.eduLink': '查看与新我学堂的关系',
 
     /* 申込み・問い合わせ */
@@ -442,8 +441,7 @@ const I18N = {
     'landing.contactLead': '请通过以下任一方式告诉我们「想注册免费会员」。也可以直接在本网站注册。',
     'landing.contactTel': '电话',
     'landing.contactMail': '邮箱',
-    'landing.contactLine': 'LINE ID',
-    'landing.contactWeb': '官方网站',
+    'landing.contactWechat': '微信号',
     'landing.contactPending': '准备中',
     'landing.contactNote': '联系方式正在准备中，确定后会刊登在此处。在此之前，请通过「咨询·举报」与我们联系。',
     'landing.contactLink': '通过咨询·举报联系',
