@@ -37,7 +37,7 @@ initPage({
 qs('#back-btn').innerHTML = icon('back');
 
 const STAGE_DESCS = {
-  proposable: '本人確認と希望条件の確認が済むと、担当者から求人の個別提案が届くようになります。',
+  proposable: '本人確認と株式会社パートナーの審査を経て「紹介登録」された段階です。担当者から求人の個別提案が届くようになります。',
   immigration_ready: '在留資格・技能・日本語・旅券などの証明の確認が済んだ状態です。内定後の在留手続にすぐ進めます。',
   work_ready: '入社に必要な在留手続・雇用条件・開始日の確認まで完了した状態です。'
 };
@@ -67,7 +67,6 @@ function render() {
       return '<div class="step ' + cls + '"><div class="step-dot">' + dot + '</div><span>' + esc(s.ja) + '</span></div>';
     }).join('') + '</div>';
 
-  const currentLabel = stageIdx >= 0 ? READINESS_STAGES[stageIdx].ja : '求人提案不可（準備中）';
 
   qs('#content').innerHTML =
     '<div class="page-head"><h1>✅ 紹介準備状況</h1>' +
@@ -75,20 +74,23 @@ function render() {
     '<div class="px" style="padding-bottom:4px">' + stateChip('readiness', m.readiness) + '</div>' +
     stepsHtml +
 
-    READINESS_STAGES.map((s, i) => {
+    /* 2026-12-13: 紹介登録と在留手続準備完了の間に「企業に紹介する前の確認」を出す（段階ではないので番号を付けない） */
+    [READINESS_STAGES[0], INTRODUCTION_GROUP, READINESS_STAGES[1], READINESS_STAGES[2]].map((s, i) => {
       const checks = CHECKLISTS[s.id];
       const my = (m.check && m.check[s.id]) || {};
       const metCount = checks.filter(c => my[c.id] === 'met').length;
+      const isGroup = s.id === INTRODUCTION_GROUP.id;
+      const no = isGroup ? '➡ ' : (READINESS_STAGES.indexOf(s) + 1) + '. ';
       return '<div class="card-sec reveal" style="margin-top:' + (i === 0 ? '14px' : '0') + '">' +
-        '<h2>' + (i + 1) + '. ' + esc(s.ja) + '<span class="tag" style="margin-left:auto">' + metCount + '/' + checks.length + '</span></h2>' +
-        '<p class="desc" style="font-size:12px; color:var(--text-sub); margin-bottom:10px">' + esc(STAGE_DESCS[s.id]) + '</p>' +
+        '<h2>' + no + esc(s.ja) + '<span class="tag" style="margin-left:auto">' + metCount + '/' + checks.length + '</span></h2>' +
+        '<p class="desc" style="font-size:12px; color:var(--text-sub); margin-bottom:10px">' + esc(isGroup ? s.desc : STAGE_DESCS[s.id]) + '</p>' +
         '<div class="checklist">' +
         checks.map(c => checkItem(c, my[c.id] || 'unmet', m.checkNotes && m.checkNotes[c.id])).join('') +
         '</div></div>';
     }).join('') +
 
-    '<div class="alert alert-info">資格の取得前や結果待ちでも、未達条件と期限を明示したうえで求人提案・面接・条件付き内定まで進める場合があります（就労開始には第3段階までの確認が必要です）。</div>' +
-    '<div class="note-box">新我学堂の受講・修了や、PR動画の提出は、紹介準備の必須条件ではありません。求人ごとの適合条件は、各提案の「未達条件」欄に表示されます。</div>';
+    '<div class="alert alert-info">資格の取得前でも会員登録はできますが、求人提案・面接は紹介登録されてから始めます。足りない条件と再確認の時期は、この画面と担当者からお知らせします（就労開始には第3段階までの確認が必要です）。</div>' +
+    '<div class="note-box">PR動画の提出は、紹介準備の必須条件ではありません。求人ごとの適合条件は、各提案の「未達条件」欄に表示されます。</div>';
 
   initReveal();
 }

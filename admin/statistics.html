@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>統計データ｜パートナー管理（モック）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<script>
+/* FOUC防止: 保存済みの言語を描画前に適用 */
+(function(){try{var d=document.documentElement;var l=localStorage.getItem('pt_lang')==='zh'?'zh':'ja';d.dataset.lang=l;d.lang=l==='zh'?'zh-CN':'ja';}catch(e){}})();
+</script>
+</head>
+<body class="statistics-print">
+<div class="admin-root">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-page" id="page"></div>
+  </main>
+</div>
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script src="../assets/js/member-distribution.js"></script>
+<script>
+initAdmin({ nav: 'statistics.html' });
+qs('#page').innerHTML =
+  '<div class="admin-page-head"><div><h1>📊 統計データ</h1>' +
+  '<p class="admin-page-desc">申込中・本人確認済み・紹介登録済みの人数と、居住国・国籍・性別・年齢層・日本語能力・特定技能の分布、日本語検定と特定技能の資格を両方持つ人数を確認できます。人数を押すと、その根拠になる会員の一覧が開きます。</p></div>' +
+  '<div class="admin-statistics-download"><button type="button" class="btn btn-primary" onclick="window.print()">PDF保存（印刷）</button><p class="admin-hint">モックは印刷画面の「PDFに保存」を使用します。</p></div></div>' +
+  renderMemberDistributionMock();
+</script>
+</body>
+</html>

@@ -67,6 +67,24 @@ qs('#page').innerHTML =
   '<dt>解除操作</dt><dd><button type="button" class="btn btn-outline btn-sm" onclick="mockAction(\'証憑が未登録のため解除できません（モック）\')">解除を申請</button></dd></dl></div>' +
   '</div></div>' +
 
+  '<div class="admin-panel" style="margin-top:16px"><h2>🌏 国外にわたる職業紹介のゲート（相手先国スコープ）</h2>' +
+  '<p class="admin-hint">日本在住の会員はこのゲートの対象外です。国外在住の会員は、承認済み証憑の<b>相手先国</b>に居住国が含まれ、取扱開始日を過ぎ、機能スイッチ overseas_placement が有効なときだけ提案できます。届け出ていない国は、スイッチを有効にしても開きません。</p>' +
+  '<div class="admin-detail-grid">' +
+  '<div><h4>届け出た範囲（受理済み）</h4><dl>' +
+  '<dt>取扱職種の範囲等</dt><dd>国内全職種と中華人民共和国</dd>' +
+  '<dt>相手先国</dt><dd>中華人民共和国（CN）</dd>' +
+  '<dt>取次機関</dt><dd>遼寧省華宇環球境外就業服務有限公司</dd>' +
+  '<dt>取扱開始日</dt><dd>2026-08-27（労働局の補正後）</dd></dl></div>' +
+  '<div><h4>解除の条件</h4><dl>' +
+  '<dt>証憑登録</dt><dd>受理済みの変更届出書（相手先国・取次機関・取扱開始日を入力）</dd>' +
+  '<dt>承認</dt><dd>登録者と別人の承認（二者承認）</dd>' +
+  '<dt>機能スイッチ</dt><dd>overseas_placement の有効化</dd></dl></div>' +
+  '<div><h4>現在の動作</h4><dl>' +
+  '<dt>中国在住の会員</dt><dd>提案可（取扱開始日を経過）</dd>' +
+  '<dt>その他の国・地域</dt><dd>届出がないためブロック（香港・マカオ・台湾地区を含む）</dd>' +
+  '<dt>居住国が未登録</dt><dd>ブロック（fail-closed）</dd></dl></div>' +
+  '</div></div>' +
+
   '<div class="alert alert-info">🔁 <b>再承認の例（j05: 金属プレス加工）:</b> v3→v4 で賃金・手当が変更されたため、再承認が完了するまで新規提案はできません。承認履歴と版は監査ログに残ります。</div>';
 
 qsa('[data-job]').forEach(b => b.addEventListener('click', () => {

@@ -45,7 +45,7 @@ function render() {
 
   qs('#content').innerHTML =
     '<div class="page-head"><h1>🔔 お知らせ</h1>' +
-    '<p class="sub">大切な連絡はこのお知らせが正式な記録です。WeChat等の連絡は補助です。</p></div>' +
+    '<p class="sub">大切な連絡はこのお知らせが正式な記録です。SNS（WeChat・LINE・WhatsApp・Facebook）等の連絡は補助です。</p></div>' +
     (list.length
       ? '<div class="menu-card" style="margin-top:6px">' + list.map(n =>
           '<div class="notice-row ' + (read.includes(n.id) ? 'read' : '') + '" data-id="' + n.id + '">' +

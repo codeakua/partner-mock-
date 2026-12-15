@@ -45,37 +45,40 @@ function render() {
     '<p class="admin-page-desc">担当者は自分の担当会員を扱います。大量の個人情報出力は二者承認が必要です。</p></div>' +
     '<div class="admin-head-actions"><button type="button" class="btn btn-outline" onclick="mockAction(\'大量出力は二者承認が必要です（モック）\')">📤 CSV出力（要二者承認）</button></div></div>' +
 
+  '<p class="admin-hint">' + REGISTRATION_FLOW_NOTE + '</p>' +
+  '<p class="admin-hint">' + ACCOUNT_STATUS_NOTE + '</p>' +
     '<div class="admin-toolbar">' +
     '<label class="field grow"><span>キーワード（氏名・ピンイン・会員番号）</span><input class="input" id="kw" value="' + esc(keyword) + '" placeholder="例: 李 / P-2026..."></label>' +
-    '<label class="field"><span>居住国</span><select class="input" id="f-res"><option value="">すべて</option><option value="jp"' + (filterRes === 'jp' ? ' selected' : '') + '>日本</option><option value="cn"' + (filterRes === 'cn' ? ' selected' : '') + '>中国</option></select></label>' +
+    '<label class="field"><span>居住国</span><select class="input" id="f-res"><option value="">すべて</option><option value="jp"' + (filterRes === 'jp' ? ' selected' : '') + '>日本</option><option value="cn"' + (filterRes === 'cn' ? ' selected' : '') + '>中国</option><option value="id"' + (filterRes === 'id' ? ' selected' : '') + '>インドネシア</option><option value="vn"' + (filterRes === 'vn' ? ' selected' : '') + '>ベトナム</option></select></label>' +
     '<label class="field"><span>本人確認</span><select class="input" id="f-id"><option value="">すべて</option>' +
     Object.keys(STATE_DEFS.identity.values).map(v => '<option value="' + v + '"' + (filterId === v ? ' selected' : '') + '>' + STATE_DEFS.identity.values[v].ja + '</option>').join('') +
     '</select></label>' +
     '<div class="admin-count">' + list.length + ' / ' + MEMBERS.length + ' 名</div></div>' +
 
     '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
-    '<th>会員</th><th>居住</th><th>本人確認</th><th>紹介準備</th><th>就労</th><th>教育連携</th><th>担当者</th><th></th>' +
+    '<th>会員</th><th>居住</th><th>本人確認</th><th>紹介準備</th><th>就労</th><th>担当者</th><th></th>' +
     '</tr></thead><tbody>' +
     list.map(m =>
       '<tr class="admin-row" data-id="' + m.id + '">' +
       '<td>' + memberCell(m.id) + (m.email ? '' : '<span class="admin-cell-sub">📱 メールなし会員</span>') + '</td>' +
-      '<td class="nowrap">' + (m.residence === 'jp' ? '🇯🇵 日本' : '🇨🇳 中国') + '<span class="admin-cell-sub">' + esc(m.region || '') + '</span></td>' +
+      '<td class="nowrap">' + (COUNTRY_FLAG[m.residence] || '') + ' ' + countryName(m.residence) + '<span class="admin-cell-sub">' + esc(m.region || '') + '</span></td>' +
       '<td>' + stateChip('identity', m.identity) + '</td>' +
       '<td>' + stateChip('readiness', m.readiness) + '</td>' +
       '<td>' + stateChip('employment', m.employment) + '</td>' +
-      '<td>' + stateChip('education', m.education) + '</td>' +
       '<td class="nowrap">' + esc(m.staff) + '</td>' +
       '<td><span class="admin-cell-link" data-toggle="' + m.id + '">詳細</span></td></tr>' +
-      '<tr class="admin-row-detail" data-detail="' + m.id + '" hidden><td colspan="8">' +
+      '<tr class="admin-row-detail" data-detail="' + m.id + '" hidden><td colspan="7">' +
       '<div class="admin-detail-grid">' +
       '<div><h4>連絡先</h4><dl>' +
-      '<dt>WeChat</dt><dd>' + esc(m.wechat || '—') + '</dd>' +
+      '<dt>SNS</dt><dd>' + esc(snsText(m)) + '</dd>' +
+      '<dt>電話</dt><dd>' + esc(m.phone || '—') + '</dd>' +
       '<dt>メール</dt><dd>' + esc(m.email || 'なし（会員番号ログイン）') + '</dd>' +
+      '<dt>あとから足した連絡先</dt><dd>' + (esc(extraContactLines(m).join('、')) || '—') + '</dd>' +
       '<dt>連絡時間</dt><dd>' + esc(m.contactTime || '—') + '</dd></dl></div>' +
       '<div><h4>資格・希望</h4><dl>' +
       '<dt>JLPT</dt><dd>' + esc(m.jlpt || '—') + '</dd>' +
       '<dt>希望分野</dt><dd>' + (m.wishFields || []).map(id => { const f = fieldOf(id); return f ? f.emoji + f.ja : ''; }).join('、') + '</dd>' +
-      '<dt>登録日</dt><dd>' + esc(m.joinDate || '—') + '</dd></dl></div>' +
+      '<dt>申込日</dt><dd>' + esc(m.joinDate || '—') + '</dd></dl></div>' +
       '<div><h4>担当割当</h4>' +
       '<div style="display:flex; gap:8px; align-items:center">' +
       '<select class="input" style="max-width:200px"><option' + (m.staff.indexOf('佐藤') === 0 ? ' selected' : '') + '>佐藤（サンプル）</option><option' + (m.staff.indexOf('高橋') === 0 ? ' selected' : '') + '>高橋（サンプル）</option><option' + (m.staff.indexOf('（') === 0 ? ' selected' : '') + '>（未割当）</option></select>' +

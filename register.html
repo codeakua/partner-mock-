@@ -48,9 +48,22 @@
         <input class="input" id="f-birth" type="date">
       </div>
       <div class="field">
+        <label class="label" for="f-gender"><span data-i18n="gender.label"></span><span class="req" data-i18n="reg.required"></span></label>
+        <select class="input" id="f-gender" required aria-describedby="gender-hint">
+          <option value="" disabled selected data-i18n="gender.select"></option>
+          <option value="male" data-i18n="gender.male"></option>
+          <option value="female" data-i18n="gender.female"></option>
+          <option value="other" data-i18n="gender.other"></option>
+          <option value="prefer_not_to_say" data-i18n="gender.prefer_not_to_say"></option>
+        </select>
+        <p class="hint" id="gender-hint" data-i18n="gender.hint"></p>
+      </div>
+      <div class="field">
         <label class="label"><span data-i18n="reg.nationality"></span><span class="req" data-i18n="reg.required"></span></label>
         <div class="opt-chips">
           <label class="opt-chip"><input type="radio" name="nat" value="cn" checked><span data-i18n="reg.nat.cn"></span></label>
+          <label class="opt-chip"><input type="radio" name="nat" value="id"><span data-i18n="reg.nat.id"></span></label>
+          <label class="opt-chip"><input type="radio" name="nat" value="vn"><span data-i18n="reg.nat.vn"></span></label>
           <label class="opt-chip"><input type="radio" name="nat" value="other"><span data-i18n="reg.nat.other"></span></label>
         </div>
       </div>
@@ -59,6 +72,8 @@
         <div class="opt-chips">
           <label class="opt-chip"><input type="radio" name="res" value="jp" checked><span data-i18n="reg.res.jp"></span></label>
           <label class="opt-chip"><input type="radio" name="res" value="cn"><span data-i18n="reg.res.cn"></span></label>
+          <label class="opt-chip"><input type="radio" name="res" value="id"><span data-i18n="reg.res.id"></span></label>
+          <label class="opt-chip"><input type="radio" name="res" value="vn"><span data-i18n="reg.res.vn"></span></label>
         </div>
       </div>
       <div class="field">
@@ -73,22 +88,33 @@
     <!-- STEP 2: 連絡先 -->
     <section class="step-panel" data-panel="2" hidden>
       <div class="step-head"><h2 data-i18n="reg.s2.title"></h2><p data-i18n="reg.s2.desc"></p></div>
+      <!-- SNS の連絡先（2026-10-15。種類を選ぶと ID の見出し・入力例・説明が変わる） -->
       <div class="field">
-        <label class="label"><span data-i18n="reg.wechat"></span><span class="req" data-i18n="reg.required"></span></label>
-        <input class="input" id="f-wechat" data-i18n-ph="reg.wechatPh">
-        <p class="hint" data-i18n="reg.wechatHint"></p>
+        <label class="label"><span data-i18n="reg.sns"></span><span class="req" data-i18n="reg.required"></span></label>
+        <div class="opt-chips" id="sns-chips">
+          <label class="opt-chip"><input type="radio" name="sns" value="wechat"><span>WeChat</span></label>
+          <label class="opt-chip"><input type="radio" name="sns" value="line"><span>LINE</span></label>
+          <label class="opt-chip"><input type="radio" name="sns" value="whatsapp"><span>WhatsApp</span></label>
+          <label class="opt-chip"><input type="radio" name="sns" value="facebook"><span>Facebook</span></label>
+        </div>
       </div>
       <div class="field">
-        <label class="label"><span data-i18n="reg.email"></span><span class="opt" data-i18n="reg.optional"></span></label>
+        <label class="label"><span id="sns-id-label" data-i18n="reg.sns"></span><span class="req" data-i18n="reg.required"></span></label>
+        <input class="input" id="f-sns-id" data-i18n-ph="reg.snsChooseFirst" disabled>
+        <p class="hint" id="sns-hint" hidden></p>
+      </div>
+      <div class="field">
+        <label class="label"><span data-i18n="reg.email"></span><span class="cond" data-i18n="reg.eitherRequired"></span></label>
         <input class="input" id="f-email" type="email" data-i18n-ph="reg.emailPh">
         <p class="hint" data-i18n="reg.emailHint"></p>
       </div>
       <div class="field">
-        <label class="label"><span data-i18n="reg.phone"></span><span class="opt" data-i18n="reg.optional"></span></label>
+        <label class="label"><span data-i18n="reg.phone"></span><span class="cond" data-i18n="reg.eitherRequired"></span></label>
         <div class="input-row">
-          <select class="input code" id="f-phone-code"><option>+81</option><option>+86</option></select>
+          <select class="input code" id="f-phone-code"><option>+81</option><option>+86</option><option>+62</option><option>+84</option></select>
           <input class="input" id="f-phone" inputmode="tel" data-i18n-ph="reg.phonePh">
         </div>
+        <p class="hint" data-i18n="reg.phoneHint"></p>
       </div>
       <div class="field">
         <label class="label"><span data-i18n="reg.contactTime"></span><span class="opt" data-i18n="reg.optional"></span></label>
@@ -101,6 +127,7 @@
           <label class="opt-chip"><input type="radio" name="heard" value="school"><span data-i18n="reg.heard.school"></span></label>
           <label class="opt-chip"><input type="radio" name="heard" value="partner"><span data-i18n="reg.heard.partner"></span></label>
           <label class="opt-chip"><input type="radio" name="heard" value="web"><span data-i18n="reg.heard.web"></span></label>
+          <label class="opt-chip"><input type="radio" name="heard" value="xiaohongshu"><span data-i18n="reg.heard.xiaohongshu"></span></label>
           <label class="opt-chip"><input type="radio" name="heard" value="sns"><span data-i18n="reg.heard.sns"></span></label>
           <label class="opt-chip"><input type="radio" name="heard" value="other"><span data-i18n="reg.heard.other"></span></label>
         </div>
@@ -166,7 +193,13 @@
       <span data-i18n="reg.done.memberNo"></span>
       <b>P-20260806-0009</b>
     </div>
-    <p class="done-sub" style="margin-top:14px" data-i18n="reg.done.next"></p>
+    <p class="done-sub" style="margin-top:14px" data-i18n="reg.done.memberNoNote"></p>
+    <div class="done-wait">
+      <h2>📞 <span data-i18n="mhome.next.m01.title"></span></h2>
+      <p data-i18n="reg.done.waitDesc"></p>
+    </div>
+    <div id="contact-panel" style="width:100%"></div>
+    <p class="done-sub" data-i18n="reg.done.next"></p>
     <a class="btn btn-primary btn-block" id="done-cta" href="member/home.html" data-i18n="reg.done.cta"></a>
   </div>
 </div>
@@ -208,17 +241,17 @@ function val(id) { return (qs(id) && qs(id).value || '').trim(); }
 function radio(name) { const r = qs('input[name="' + name + '"]:checked'); return r ? r.value : ''; }
 
 function renderConfirm() {
-  const resJp = radio('res') === 'jp';
   const wf = qsa('#field-chips input:checked').map(i => { const f = fieldOf(i.value); return f ? f.emoji + pick(f) : ''; }).join('、');
   const heardKey = radio('heard');
   const rows = [
     [t('reg.name'), val('#f-name')],
     [t('reg.pinyin'), val('#f-pinyin').toUpperCase()],
     [t('reg.birth'), val('#f-birth')],
-    [t('reg.nationality'), t('reg.nat.' + (radio('nat') === 'cn' ? 'cn' : 'other'))],
-    [t('reg.residence'), t(resJp ? 'reg.res.jp' : 'reg.res.cn')],
-    [t(resJp ? 'reg.regionJp' : 'reg.regionCn'), val('#f-region')],
-    [t('reg.wechat'), val('#f-wechat')],
+    [t('gender.label'), val('#f-gender') ? t('gender.' + val('#f-gender')) : t('gender.unanswered')],
+    [t('reg.nationality'), t('reg.nat.' + (radio('nat') || 'other'))],
+    [t('reg.residence'), t('reg.res.' + (radio('res') || 'jp'))],
+    [t(REGION_KEY[radio('res')] || 'reg.regionJp'), val('#f-region')],
+    [t('reg.sns'), radio('sns') && val('#f-sns-id') ? SNS_LABEL[radio('sns')] + ': ' + val('#f-sns-id') : '—'],
     [t('reg.email'), val('#f-email') || '—'],
     [t('reg.phone'), val('#f-phone') ? val('#f-phone-code') + ' ' + val('#f-phone') : '—'],
     [t('reg.contactTime'), val('#f-ctime') || '—'],
@@ -232,11 +265,23 @@ function renderConfirm() {
   ).join('');
 }
 
-/* 居住国で地域欄の表記を切替 */
+/* SNS の種類で ID 欄の見出し・入力例・説明を切替（2026-10-15） */
+qsa('input[name="sns"]').forEach(r => r.addEventListener('change', () => {
+  const k = radio('sns');
+  qs('#sns-id-label').dataset.i18n = 'reg.snsIdLabel.' + k;
+  qs('#f-sns-id').dataset.i18nPh = 'reg.snsPh.' + k;
+  qs('#f-sns-id').disabled = false;
+  qs('#sns-hint').dataset.i18n = 'reg.snsHint.' + k;
+  qs('#sns-hint').hidden = false;
+  applyI18n();
+}));
+
+/* 居住国で地域欄の表記を切替（2026-10-15 にインドネシア=州・市／ベトナム=省・市を追加） */
+const REGION_KEY = { jp: 'reg.regionJp', cn: 'reg.regionCn', id: 'reg.regionId', vn: 'reg.regionVn' };
 qsa('input[name="res"]').forEach(r => r.addEventListener('change', () => {
-  const jp = radio('res') === 'jp';
-  qs('#region-label').dataset.i18n = jp ? 'reg.regionJp' : 'reg.regionCn';
-  qs('#f-region').dataset.i18nPh = jp ? 'reg.regionJpPh' : 'reg.regionCnPh';
+  const k = REGION_KEY[radio('res')] || 'reg.regionJp';
+  qs('#region-label').dataset.i18n = k;
+  qs('#f-region').dataset.i18nPh = k + 'Ph';
   applyI18n();
 }));
 
@@ -248,10 +293,22 @@ function syncAgree() { qs('#submit-btn').disabled = !(qs('#agree1').checked && q
 qs('#agree1').addEventListener('change', syncAgree);
 qs('#agree2').addEventListener('change', syncAgree);
 
+/* 登録直後に、連絡できる時間帯とほかの連絡先を足せる欄（2026-12-15） */
+function drawDonePanel() {
+  mountContactPanel(qs('#contact-panel'), {
+    primary: primaryContactsOf({
+      snsType: radio('sns'), snsId: val('#f-sns-id'),
+      phone: val('#f-phone') ? val('#f-phone-code') + ' ' + val('#f-phone') : '', email: val('#f-email')
+    }),
+    hours: val('#f-ctime')
+  });
+}
+
 qs('#submit-btn').addEventListener('click', () => {
   qs('#wizard').hidden = true;
   qs('#done').hidden = false;
   qs('#done-check').innerHTML = icon('check');
+  drawDonePanel();
   window.scrollTo(0, 0);
   celebrate();
   /* デモ: 登録直後の「本人確認前」会員として続きを見られるようにする */
@@ -262,6 +319,7 @@ function render() {
   applyI18n();
   renderFieldChips();
   if (step === 4) renderConfirm();
+  if (!qs('#done').hidden) drawDonePanel();
 }
 window.onLangChange = render;
 renderFieldChips();

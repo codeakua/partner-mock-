@@ -45,6 +45,8 @@ function render() {
   applyI18n();
   const m = currentMember() || MEMBERS.find(x => x.id === 'm02');
   const pre = m.identity !== 'verified';
+  /* 本人確認は済んだが紹介登録の審査が済んでいない間の案内（会員登録=受付、要件書7.2・8.6） */
+  const screening = !pre && m.readiness === 'not_ready';
 
   /* 「次に行うこと」(1件だけ表示) */
   const nx = pre
@@ -68,7 +70,6 @@ function render() {
     ['readiness.html', '✅', 'mhome.menu.readiness'],
     ['proposals.html', '💼', 'mhome.menu.proposals'],
     ['selection.html', '🗂️', 'mhome.menu.selection'],
-    ['learning.html', '📚', 'mhome.menu.learning'],
     ['notices.html', '🔔', 'mhome.menu.notices'],
     ['support.html', '💬', 'mhome.menu.support'],
     ['consents.html', '🖋️', 'mhome.menu.consents'],
@@ -88,13 +89,16 @@ function render() {
     '<h2>' + esc(nx.title) + '</h2><p>' + esc(nx.desc) + '</p>' +
     '<a class="btn btn-primary btn-block" href="' + nx.href + '">' + esc(nx.cta) + '</a></div>' +
 
-    /* 本人確認前の注意 */
-    (pre ? '<div class="alert alert-info">' + esc(t('mhome.preNote')) + '</div>' : '') +
+    /* 本人確認の連絡を待つ間に、時間帯とほかの連絡先を足す欄（2026-12-15。本人確認が済んだら出さない） */
+    (pre ? '<div id="contact-panel"></div>' : '') +
 
-    /* 5状態軸 */
+    /* 本人確認前の注意 */
+    (pre ? '<div class="alert alert-info">' + esc(t('mhome.preNote')) + '</div>' : (screening ? '<div class="alert alert-info">' + esc(t('mhome.screeningNote')) + '</div>' : '')) +
+
+    /* 4状態軸 */
     '<h2 class="sec-h">' + esc(t('mhome.axisTitle')) + '</h2>' +
     '<div class="axis-chips reveal">' +
-    ['membership', 'identity', 'readiness', 'employment', 'education'].map(ax => axisChip(ax, m[ax])).join('') +
+    ['membership', 'identity', 'readiness', 'employment'].map(ax => axisChip(ax, m[ax])).join('') +
     '</div>' +
 
     /* メニュー */
@@ -105,6 +109,7 @@ function render() {
       '<span class="m-main">' + esc(t(it[2])) + '</span>' + icon('chev', 'chev') + '</a>'
     ).join('') + '</div>';
 
+  if (pre) mountContactPanel(qs('#contact-panel'), { primary: primaryContactsOf(m), extras: m.extraContacts, hours: m.contactTime });
   initReveal();
 }
 window.onLangChange = render;

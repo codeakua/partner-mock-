@@ -86,7 +86,7 @@ function render() {
       '<div class="card-sec"><h2>' + esc(t('pd.respondTitle')) + '</h2>' +
       '<div style="display:flex; align-items:center; gap:10px">' +
       '<span class="status-chip ' + ST_TONE[st] + '" style="font-size:12px; padding:7px 14px">' + esc(t('pd.respondedTag')) + ': ' + esc(t('prop.st.' + st)) + '</span></div>' +
-      '<p class="company-note" style="margin-top:10px">' + esc(t('pd.responded.' + ({ accepted: 'accept', consult: 'consult', declined: 'decline' })[st] || 'accept')) + '</p></div>';
+      '<p class="company-note" style="margin-top:10px">' + esc(t('pd.responded.' + (({ accepted: 'accept', consult: 'consult', declined: 'decline' })[st] || 'accept'))) + '</p></div>';
   }
 
   qs('#content').innerHTML =

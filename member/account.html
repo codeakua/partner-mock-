@@ -62,14 +62,14 @@ const addEmail = qs('#add-email');
 if (addEmail) addEmail.addEventListener('click', () => showToast('モックのため追加画面は省略しています', 'mail'));
 qs('#chg-pw').addEventListener('click', () => openDialog(
   '<div class="gate"><div class="gate-icon">' + icon('lock') + '</div><h3>パスワードの変更</h3>' +
-  '<p style="text-align:left">メールがある方はメールで再設定できます。メールがない方は、再設定申請ののちWeChatビデオ通話で本人確認を行い、一時的な再設定手段をお渡しして、初回ログイン時に変更していただきます。担当者があなたのパスワードを知ることはありません。</p>' +
+  '<p style="text-align:left">メールがある方はメールで再設定できます。メールがない方は、再設定申請ののちご登録のSNSなどのビデオ通話で本人確認を行い、一時的な再設定手段をお渡しして、初回ログイン時に変更していただきます。担当者があなたのパスワードを知ることはありません。</p>' +
   '<button type="button" class="btn btn-primary btn-block" onclick="closeOverlay()">閉じる</button></div>'
 ));
 qs('#chg-lang').addEventListener('click', () => openDemoSheet());
 qs('#withdraw').addEventListener('click', () => openDialog(
   '<div class="gate"><div class="gate-icon">🚪</div><h3>退会の確認</h3>' +
   '<p style="text-align:left">退会すると次のようになります。<br><br>' +
-  '・新しいお知らせ・求人提案・動画共有・学校共有が止まります<br>' +
+  '・新しいお知らせ・求人提案・動画共有が止まります<br>' +
   '・進行中の応募・面接・内定は、あなたの希望を確認して担当者が閉じます<br>' +
   '・PR動画への新しいアクセスは即時停止します<br>' +
   '・すでにダウンロードされた資料は回収できません<br>' +

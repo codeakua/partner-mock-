@@ -32,10 +32,10 @@ const TASK_ST = { open: ['対応待ち', 'warn'], overdue: ['期限超過', 'dan
 
 qs('#page').innerHTML =
   '<div class="admin-page-head"><div><h1>📣 お知らせ・外部連絡タスク</h1>' +
-  '<p class="admin-page-desc">サイト内通知が正式な記録で、WeChat・メールは補助連絡です。外部自動通知は現在無効（external_auto_notifications）のため、担当者の手動連絡タスクで運用します。</p></div>' +
+  '<p class="admin-page-desc">サイト内通知が正式な記録で、SNS（WeChat・LINE・WhatsApp・Facebook）・メールは補助連絡です。外部自動通知は現在無効（external_auto_notifications）のため、担当者の手動連絡タスクで運用します。</p></div>' +
   '<div class="admin-head-actions"><button type="button" class="btn btn-primary" id="new-notice">＋ お知らせを配信</button></div></div>' +
 
-  '<div class="admin-panel"><h2>手動連絡タスク（WeChat等）</h2>' +
+  '<div class="admin-panel"><h2>手動連絡タスク（会員が登録したSNS等）</h2>' +
   '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
   '<th>タスク</th><th>会員</th><th>手段</th><th>期限</th><th>状態</th><th>操作</th>' +
   '</tr></thead><tbody>' +
@@ -43,7 +43,7 @@ qs('#page').innerHTML =
     const st = TASK_ST[ct.status];
     return '<tr class="admin-row"><td><b>' + esc(ct.title) + '</b><span class="admin-cell-sub">担当: ' + esc(ct.staff) + '</span></td>' +
       '<td>' + memberCell(ct.memberId) + '</td>' +
-      '<td class="nowrap">' + (ct.channel === 'WeChat' ? '<span class="wechat-chip">' + icon('message') + 'WeChat</span>' : '✉️ ' + esc(ct.channel)) + '</td>' +
+      '<td class="nowrap">' + (['WeChat', 'LINE', 'WhatsApp', 'Facebook'].includes(ct.channel) ? '<span class="wechat-chip">' + icon('message') + esc(ct.channel) + '</span>' : '✉️ ' + esc(ct.channel)) + '</td>' +
       '<td class="nowrap">' + esc(ct.due) + '</td>' +
       '<td>' + aBadge(st[0], st[1]) + '</td>' +
       '<td><button type="button" class="btn btn-outline btn-sm" onclick="mockAction(\'送信済みとして記録しました（送信先・版・日時・結果を保存）\')">送信を記録</button></td></tr>';

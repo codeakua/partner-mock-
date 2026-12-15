@@ -66,7 +66,7 @@
     <a class="btn btn-outline btn-block btn-sm" href="about.html" data-i18n="landing.eligLink"></a>
   </div>
 
-  <!-- 3. 無料でできること（担当者による支援） -->
+  <!-- 3. 株式会社パートナーがお手伝いすること（担当者による支援） -->
   <h2 class="sec-h" data-i18n="landing.svcTitle"></h2>
   <div class="svc">
     <div class="svc-item reveal">
@@ -165,35 +165,61 @@
     <a class="btn btn-outline btn-block btn-sm" href="flow.html" data-i18n="landing.flowMore"></a>
   </div>
 
-  <!-- 7. 学びたい方には（外部の教育サービス） -->
-  <h2 class="sec-h" data-i18n="landing.eduTitle"></h2>
-  <div class="card-sec reveal" style="margin-top:0">
-    <p class="desc" style="font-size:12.5px; color:var(--text-sub)" data-i18n="landing.eduDesc"></p>
-    <div style="margin-top:12px">
-      <a class="btn btn-ghost btn-sm" href="school-relation.html" data-i18n="landing.eduLink"></a>
-    </div>
-  </div>
-
-  <!-- 8. お申込み・お問い合わせ（連絡先は確定後に掲載する） -->
+  <!-- 7. お申込み・お問い合わせ（連絡先は確定後に掲載する） -->
   <h2 class="sec-h" data-i18n="landing.contactTitle"></h2>
   <div class="contact-card reveal">
     <p class="contact-lead" data-i18n="landing.contactLead"></p>
     <div class="ct-list">
-      <div class="ct-row">
-        <div class="ct-icon">📞</div>
-        <span class="ct-label" data-i18n="landing.contactTel"></span>
-        <span class="ct-pending" data-i18n="landing.contactPending"></span>
+      <div class="ct-wechat">
+        <div class="ct-row">
+          <div class="ct-icon">💬</div>
+          <span class="ct-label" data-i18n="landing.contactWechat"></span>
+          <span class="ct-value" data-i18n="landing.contactWechatValue"></span>
+        </div>
+        <figure class="ct-qr">
+          <img class="ct-qr-img" src="assets/img/wechat-qr.png" width="488" height="488"
+               loading="lazy" decoding="async" alt="" data-i18n-alt="landing.contactWechatQrAlt">
+          <figcaption class="ct-qr-cap" data-i18n="landing.contactWechatQrCap"></figcaption>
+        </figure>
       </div>
-      <div class="ct-row">
-        <div class="ct-icon">✉️</div>
-        <span class="ct-label" data-i18n="landing.contactMail"></span>
-        <span class="ct-pending" data-i18n="landing.contactPending"></span>
-      </div>
-      <div class="ct-row">
-        <div class="ct-icon">💬</div>
-        <span class="ct-label" data-i18n="landing.contactWechat"></span>
-        <span class="ct-pending" data-i18n="landing.contactPending"></span>
-      </div>
+      <details class="ct-fold">
+        <summary class="ct-row">
+          <div class="ct-icon">📝</div>
+          <span class="ct-label" data-i18n="landing.contactForm"></span>
+          <span class="ct-value">
+            <span class="ct-open" data-i18n="landing.contactFormOpen"></span>
+            <span class="ct-close" data-i18n="landing.contactFormClose"></span>
+          </span>
+        </summary>
+        <p class="contact-embed-note" data-i18n="landing.contactFormNote"></p>
+        <form id="home-contact-form" class="step-panel is-embedded">
+          <div class="field">
+            <label class="label" for="hc-cat"><span data-i18n="contact.f.cat"></span><span class="req" data-i18n="contact.f.required"></span></label>
+            <select class="input" id="hc-cat">
+              <option value="" data-i18n="contact.f.catPh"></option>
+              <option value="job" data-i18n="contact.cat.job"></option>
+              <option value="life" data-i18n="contact.cat.life"></option>
+              <option value="money" data-i18n="contact.cat.money"></option>
+              <option value="other" data-i18n="contact.cat.other"></option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label" for="hc-name"><span data-i18n="contact.f.name"></span><span class="req" data-i18n="contact.f.required"></span></label>
+            <input class="input" id="hc-name" data-i18n-ph="contact.f.namePh">
+          </div>
+          <div class="field">
+            <label class="label" for="hc-contact"><span data-i18n="contact.f.contact"></span><span class="req" data-i18n="contact.f.required"></span></label>
+            <input class="input" id="hc-contact" data-i18n-ph="contact.f.contactPh">
+            <p class="hint" data-i18n="contact.f.contactHint"></p>
+          </div>
+          <div class="field">
+            <label class="label" for="hc-body"><span data-i18n="contact.f.body"></span><span class="req" data-i18n="contact.f.required"></span></label>
+            <textarea class="input" id="hc-body" data-i18n-ph="contact.f.bodyPh"></textarea>
+            <p class="hint" data-i18n="contact.f.bodyHint"></p>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" data-i18n="common.send"></button>
+        </form>
+      </details>
     </div>
     <p class="contact-note" data-i18n="landing.contactNote"></p>
     <div style="margin-top:12px">
@@ -201,7 +227,7 @@
     </div>
   </div>
 
-  <!-- 9. くわしく知る（全公開ページへの導線） -->
+  <!-- 8. くわしく知る（全公開ページへの導線） -->
   <h2 class="sec-h" data-i18n="landing.linksTitle"></h2>
   <div class="link-grid">
     <a class="link-item" href="about.html"><span class="li-emoji">🤝</span><span data-i18n="landing.link.about"></span></a>
@@ -209,7 +235,6 @@
     <a class="link-item" href="flow.html"><span class="li-emoji">🗺️</span><span data-i18n="landing.link.flow"></span></a>
     <a class="link-item" href="fees.html"><span class="li-emoji">🈚</span><span data-i18n="landing.link.fees"></span></a>
     <a class="link-item" href="faq.html"><span class="li-emoji">❓</span><span data-i18n="landing.link.faq"></span></a>
-    <a class="link-item" href="school-relation.html"><span class="li-emoji">📚</span><span data-i18n="landing.link.school"></span></a>
     <a class="link-item" href="contact.html"><span class="li-emoji">🛡️</span><span data-i18n="landing.link.contact"></span></a>
     <a class="link-item" href="legal.html"><span class="li-emoji">📄</span><span data-i18n="landing.link.legal"></span></a>
   </div>
@@ -263,6 +288,21 @@ function render() {
   }
   initReveal();
 }
+
+/* 問い合わせフォーム（本番は /api/support/public へ送信。モックは受付ダイアログのみ） */
+qs('#home-contact-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const filled = ['#hc-cat', '#hc-name', '#hc-contact', '#hc-body'].every(sel => qs(sel).value.trim());
+  if (!filled) { showToast(t('contact.f.missing'), 'alert'); return; }
+  qs('#home-contact-form').reset();
+  openDialog(
+    '<div class="gate"><div class="gate-icon">' + icon('check') + '</div>' +
+    '<h3>' + esc(t('contact.done.h')) + '</h3>' +
+    '<p style="text-align:left">' + esc(t('contact.done.ticket')) + ': <b>T-20260806-06</b><br>' +
+    esc(t('contact.done.body')) + '<br><br>' + esc(t('contact.done.money')) + '</p>' +
+    '<button type="button" class="btn btn-primary btn-block" onclick="closeOverlay()">' + esc(t('common.close')) + '</button></div>'
+  );
+});
 
 window.onLangChange = render;
 render();

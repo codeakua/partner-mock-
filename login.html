@@ -63,8 +63,8 @@ function render() {
   applyI18n();
   qs('#back-btn').innerHTML = icon('back');
 
-  /* デモログインボタン（5ロール） */
-  const roles = ['member_pre', 'member_verified', 'admin', 'school', 'company'];
+  /* デモログインボタン（4ロール） */
+  const roles = ['member_pre', 'member_verified', 'admin', 'company'];
   qs('#demo-roles').innerHTML = roles.map(r =>
     '<button type="button" class="menu-item" data-role="' + r + '">' +
     '<span class="m-icon" style="font-size:17px; background:#F1F2F5">' + ROLES[r].emoji + '</span>' +

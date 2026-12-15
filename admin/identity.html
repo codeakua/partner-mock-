@@ -32,15 +32,21 @@ const queue = MEMBERS.filter(m => m.identity !== 'verified');
 
 qs('#page').innerHTML =
   '<div class="admin-page-head"><div><h1>🪪 本人確認</h1>' +
-  '<p class="admin-page-desc">基本方式はWeChatビデオ通話（Zoom・対面も可）。顔と公的身分証の氏名・生年月日を照合します。録画は必須ではなく、確認方法・日時・担当者・結果・否認理由を記録します。</p></div></div>' +
+  '<p class="admin-page-desc">基本方式は会員が登録したSNS（WeChat・LINE・WhatsApp・Facebook Messenger）のビデオ通話です（Zoom・対面も可）。顔と公的身分証の氏名・生年月日を照合します。録画は必須ではなく、確認方法・日時・担当者・結果・否認理由を記録します。</p></div></div>' +
 
+  '<p class="admin-hint">' + REGISTRATION_FLOW_NOTE + '</p>' +
+  '<p class="admin-hint">' + ACCOUNT_STATUS_NOTE + '</p>' +
+  '<p class="admin-hint">登録した連絡先でつながらないときは、本人があとから足した連絡先（「追加」と出ます）へご連絡ください。会員は登録直後の画面・会員ホーム・基本プロフィールから、連絡できる時間帯とほかの連絡先を足せます。</p>' +
   '<div class="admin-panel"><h2>確認待ちキュー（' + queue.length + '名）</h2>' +
   '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
-  '<th>会員</th><th>WeChat</th><th>連絡可能時間</th><th>状態</th><th>操作</th>' +
+  '<th>会員</th><th>連絡先</th><th>連絡可能時間</th><th>状態</th><th>操作</th>' +
   '</tr></thead><tbody>' +
   queue.map(m =>
     '<tr class="admin-row"><td>' + memberCell(m.id) + '</td>' +
-    '<td class="nowrap"><span class="wechat-chip">' + icon('message') + esc(m.wechat) + '</span></td>' +
+    '<td><span class="wechat-chip">' + icon('message') + esc(snsText(m)) + '</span>' +
+    (m.phone ? '<span class="admin-cell-sub">電話: ' + esc(m.phone) + '</span>' : '') +
+    (m.email ? '<span class="admin-cell-sub">メール: ' + esc(m.email) + '</span>' : '') +
+    extraContactLines(m).map(x => '<span class="admin-cell-sub">追加 ' + esc(x) + '</span>').join('') + '</td>' +
     '<td>' + esc(m.contactTime || '—') + '</td>' +
     '<td>' + stateChip('identity', m.identity) + '</td>' +
     '<td><div class="admin-row-actions">' +
@@ -51,7 +57,7 @@ qs('#page').innerHTML =
 
   '<div class="admin-panel"><h2>記録の例（完了済み）</h2>' +
   '<div class="admin-detail-grid"><div><h4>李 明さん（P-20260712-0001）</h4><dl>' +
-  '<dt>方式</dt><dd>WeChatビデオ通話</dd>' +
+  '<dt>方式</dt><dd>WeChatビデオ通話（会員のSNSがWeChat）</dd>' +
   '<dt>確認日時</dt><dd>2026-07-15 13:00</dd>' +
   '<dt>確認者</dt><dd>佐藤（サンプル）</dd>' +
   '<dt>結果</dt><dd>確認済み（旅券と照合）</dd>' +
@@ -68,7 +74,9 @@ qsa('[data-rec]').forEach(b => b.addEventListener('click', () => {
   const m = memberOf(b.dataset.rec);
   const ov = openDialog(
     '<div style="text-align:left"><h3 style="font-size:16px; font-weight:900; margin-bottom:12px">本人確認の結果を記録: ' + esc(m.name) + '</h3>' +
-    '<div class="field" style="margin-bottom:12px"><span>方式</span><select class="input"><option>WeChatビデオ通話</option><option>Zoom</option><option>対面</option></select></div>' +
+    '<div class="field" style="margin-bottom:12px"><span>方式（既定は会員のSNS）</span><select class="input">' +
+    ['wechat', 'line', 'whatsapp', 'facebook'].map(k => '<option' + (m.snsType === k ? ' selected' : '') + '>' + (k === 'facebook' ? 'Facebook Messengerのビデオ通話' : SNS_LABEL[k] + 'ビデオ通話') + '</option>').join('') +
+    '<option>Zoom</option><option>対面</option></select></div>' +
     '<div class="field" style="margin-bottom:12px"><span>結果</span><select class="input"><option>確認済み</option><option>否認（理由を記録）</option><option>再調整</option></select></div>' +
     '<div class="field" style="margin-bottom:12px"><span>メモ（照合した身分証など）</span><textarea class="input"></textarea></div>' +
     '<button type="button" class="btn btn-primary btn-block" id="rec-save">記録する（確認者: 佐藤）</button></div>'

@@ -27,14 +27,18 @@ const ROLES = {
   member_pre:      { emoji: '🧑', home: 'member/home.html', member: 'm01' },
   member_verified: { emoji: '🧑‍💼', home: 'member/home.html', member: 'm02' },
   admin:           { emoji: '🗂️', home: 'admin/index.html' },
-  school:          { emoji: '🏫', home: 'school/index.html' },
   company:         { emoji: '🏢', home: 'guest/index.html' }
 };
 
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
-function getLang() { return lsGet(LS.lang) === 'zh' ? 'zh' : 'ja'; }
+function getLang() {
+  // 日本語のみのページ(管理画面等 lang:false)では、保存済みの言語設定に
+  // かかわらず ja を返す(状態ラベル・日付・pick()が簡体字にならないように)
+  if (PT.opts && PT.opts.lang === false) return 'ja';
+  return lsGet(LS.lang) === 'zh' ? 'zh' : 'ja';
+}
 function getRole() { const r = lsGet(LS.role); return ROLES[r] ? r : 'guest'; }
 function isMemberRole() { return getRole() === 'member_pre' || getRole() === 'member_verified'; }
 function currentMember() {
@@ -87,6 +91,7 @@ function pick(obj) {
 function applyI18n(root) {
   qsa('[data-i18n]', root).forEach(el => { el.textContent = t(el.dataset.i18n); });
   qsa('[data-i18n-ph]', root).forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  qsa('[data-i18n-alt]', root).forEach(el => { el.alt = t(el.dataset.i18nAlt); });
 }
 
 /* ---------- DOMヘルパー ---------- */
@@ -122,7 +127,6 @@ const ICONS = {
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
   mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>',
   camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>',
-  school: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
   link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
   logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>',
   building: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg>',
@@ -201,7 +205,8 @@ function openSheet(html, title) {
 /* ---------- クローム生成 ---------- */
 function renderMockBanner() {
   qs('.banner-mock') && qs('.banner-mock').remove();
-  const shell = qs('.shell') || document.body;
+  // 管理画面は .admin-main の先頭が定位置(bodyへ入れるとレイアウトの外に出る)
+  const shell = qs('.shell') || qs('.admin-main') || document.body;
   const b = document.createElement('div');
   b.className = 'banner-mock';
   b.innerHTML = '🧪 <span>' + esc(t('chrome.mock')) + '</span>';
@@ -246,7 +251,7 @@ function renderDemoHandle() {
 
 function openDemoSheet() {
   const cur = getRole();
-  const roles = ['guest', 'member_pre', 'member_verified', 'admin', 'school', 'company'];
+  const roles = ['guest', 'member_pre', 'member_verified', 'admin', 'company'];
   const roleRows = roles.map(r =>
     '<button type="button" class="list-opt ' + (r === cur ? 'on' : '') + '" data-role="' + r + '">' +
     '<span>' + ROLES[r].emoji + '</span><span>' + esc(t('role.' + r)) +
@@ -297,6 +302,68 @@ function checkGuard(guard) {
     '<a class="btn btn-ghost btn-block btn-sm" href="' + BASE + 'index.html">' + esc(t('guard.home')) + '</a></div>';
   const ov = openDialog(html);
   qs('#guard-switch', ov).addEventListener('click', () => { setRole(target); location.reload(); });
+}
+
+/* ---------- 連絡できる時間帯・ほかの連絡先を足す欄（2026-12-15） ----------
+ * 登録完了・会員ホーム（本人確認前）・基本プロフィールで共用する。実画面は web/src/components/contact-panel.tsx。
+ * opts: { primary: [{kind,value}], extras: [{kind,value}], hours, showHours }
+ * モックなので、足した内容はこの画面を開いている間だけ表示に残る。 */
+const CONTACT_KINDS = ['wechat', 'line', 'whatsapp', 'facebook', 'phone', 'email'];
+function primaryContactsOf(m) {
+  return [
+    m.snsType && m.snsId ? { kind: m.snsType, value: m.snsId } : null,
+    m.phone ? { kind: 'phone', value: m.phone } : null,
+    m.email ? { kind: 'email', value: m.email } : null
+  ].filter(Boolean);
+}
+function mountContactPanel(root, opts) {
+  const showHours = opts.showHours !== false;
+  const extras = (opts.extras || []).slice();
+  const kindLabel = k => SNS_LABEL[k] || t(k === 'phone' ? 'reg.phone' : 'reg.email');
+  let kind = '';
+  let hours = opts.hours || '';
+  const row = (c, i) =>
+    '<li><span class="contact-kind">' + esc(kindLabel(c.kind)) + '</span><span class="contact-value">' + esc(c.value) + '</span>' +
+    (i == null ? '' : '<button type="button" class="contact-remove" data-remove="' + i + '">' + esc(t('mct.remove')) + '</button>') + '</li>';
+  function draw() {
+    const primary = opts.primary || [];
+    const ph = kind === 'phone' ? 'mct.phonePh' : kind === 'email' ? 'reg.emailPh' : 'reg.snsPh.' + kind;
+    root.innerHTML =
+      '<section class="card-sec contact-panel"><h2>' + esc(t(showHours ? 'mct.title' : 'mct.titleContacts')) + '</h2>' +
+      '<p class="contact-lead">' + esc(t('mct.lead')) + '</p>' +
+      (showHours
+        ? '<div class="field"><label class="label" for="ct-hours"><span>' + esc(t('reg.contactTime')) + '</span></label>' +
+          '<input class="input" id="ct-hours" value="' + esc(hours) + '" placeholder="' + esc(t('reg.contactTimePh')) + '">' +
+          '<button type="button" class="btn btn-outline btn-sm" id="ct-save">' + esc(t('mct.saveHours')) + '</button></div>'
+        : '') +
+      (primary.length + extras.length
+        ? '<p class="label"><span>' + esc(t(primary.length ? 'mct.registered' : 'mct.extraList')) + '</span></p>' +
+          '<ul class="contact-list">' + primary.map(c => row(c)).join('') + extras.map((c, i) => row(c, i)).join('') + '</ul>'
+        : '') +
+      '<div class="field"><span class="label"><span>' + esc(t('mct.addTitle')) + '</span><span class="opt">' + esc(t('reg.optional')) + '</span></span>' +
+      '<div class="opt-chips">' + CONTACT_KINDS.map(k =>
+        '<label class="opt-chip"><input type="radio" name="ct-kind" value="' + k + '"' + (kind === k ? ' checked' : '') + '><span>' + esc(kindLabel(k)) + '</span></label>').join('') + '</div>' +
+      (kind
+        ? '<label class="label contact-input-label" for="ct-value"><span>' + esc(SNS_LABEL[kind] ? t('reg.snsIdLabel.' + kind) : kindLabel(kind)) + '</span></label>' +
+          '<input class="input" id="ct-value" placeholder="' + esc(t(ph)) + '">' +
+          '<button type="button" class="btn btn-primary btn-sm" id="ct-add">' + esc(t('mct.add')) + '</button>'
+        : '') +
+      '</div></section>';
+    if (showHours) {
+      qs('#ct-hours', root).addEventListener('input', e => { hours = e.target.value; });
+      qs('#ct-save', root).addEventListener('click', () => showToast(t('mct.hoursSaved'), 'check'));
+    }
+    qsa('input[name="ct-kind"]', root).forEach(r => r.addEventListener('change', () => { kind = r.value; draw(); }));
+    qsa('[data-remove]', root).forEach(b => b.addEventListener('click', () => {
+      extras.splice(Number(b.dataset.remove), 1); draw(); showToast(t('mct.removed'), 'check');
+    }));
+    if (kind) qs('#ct-add', root).addEventListener('click', () => {
+      const value = qs('#ct-value', root).value.trim();
+      if (!value) { showToast(t('mct.err.empty')); return; }
+      extras.push({ kind: kind, value: value }); kind = ''; draw(); showToast(t('mct.added'), 'check');
+    });
+  }
+  draw();
 }
 
 /* ---------- 演出 ---------- */

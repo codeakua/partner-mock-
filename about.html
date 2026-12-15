@@ -23,7 +23,7 @@
 
   <div class="page-head">
     <h1>🤝 パートナー求職会員とは</h1>
-    <p class="sub">株式会社パートナーの求職会員制度です。公開求人を検索するサイトではなく、あなたと株式会社パートナーの継続的な窓口として、教育・求職書類・企業紹介へあなたをつなぎます。</p>
+    <p class="sub">株式会社パートナーの求職会員制度です。公開求人を検索するサイトではなく、あなたと株式会社パートナーの継続的な窓口として、求職書類の準備・企業紹介へあなたをつなぎます。</p>
   </div>
 
   <div class="card-sec reveal">
@@ -34,7 +34,8 @@
       <li><span class="icon" style="color:var(--primary)">✓</span>招待コードは不要です</li>
       <li><span class="icon" style="color:var(--primary)">✓</span>資格の取得前でも登録できます</li>
     </ul>
-    <p class="company-note">友人・知人からの自然な紹介を妨げませんが、紹介者に報酬や審査上の優遇はありません。紹介者情報は任意で、入会可否・紹介順序に影響しません。</p>
+    <p class="company-note">会員登録はお申込みの受付です。株式会社パートナーが企業へご紹介するのは、本人確認と当社の基準（日本語・技能資格など）の審査を経て「紹介登録」された会員で、それまでは審査の段階です。紹介登録されたときは会員ページのお知らせでお伝えします。</p>
+    <p class="company-note" style="margin-top:8px">友人・知人からの自然な紹介を妨げませんが、紹介者に報酬や審査上の優遇はありません。紹介者情報は任意で、入会可否・紹介順序に影響しません。</p>
   </div>
 
   <div class="card-sec reveal">
@@ -44,12 +45,11 @@
       <li><span class="icon">💼</span>担当者があなたに合わせて求人を個別に提案します（回答はあなたが決めます）</li>
       <li><span class="icon">🔁</span>履歴書・PR動画は一度作れば、同意のうえで必要な先に再利用できます</li>
       <li><span class="icon">💬</span>就職の相談や、金銭要求の通報ができます</li>
-      <li><span class="icon">📚</span>希望する方には外部の教育サービス「新我学堂」をご案内します（任意）</li>
     </ul>
   </div>
 
-  <h2 class="sec-h">あなたの状態は5つの軸で管理されます</h2>
-  <p class="support-desc">「会員かどうか」だけでなく、次の5つを別々に確認できるので、いま何が済んでいて次に何が必要かが分かります。</p>
+  <h2 class="sec-h">あなたの状態は4つの軸で管理されます</h2>
+  <p class="support-desc">「会員かどうか」だけでなく、次の4つを別々に確認できるので、いま何が済んでいて次に何が必要かが分かります。</p>
   <div class="card-sec reveal">
     <div class="checklist" id="axis-demo"></div>
     <p class="company-note" style="margin-top:12px">▲ 表示例（本人確認済み・提案可能な会員の場合）</p>
@@ -62,15 +62,14 @@
       <span class="badge-soft">プロフィール入力</span>
       <span class="badge-soft">書類のアップロード</span>
       <span class="badge-soft">一般相談</span>
-      <span class="badge-soft">学校案内の希望</span>
     </div>
     <h2 style="font-size:13.5px">本人確認後にできること</h2>
     <div class="job-tags">
-      <span class="badge-soft">求人の個別提案を受け取る</span>
-      <span class="badge-soft">企業への資料共有（同意制）</span>
-      <span class="badge-soft">面接の設定</span>
+      <span class="badge-soft">求人の個別提案を受け取る（紹介登録後）</span>
+      <span class="badge-soft">企業への資料共有（紹介登録後・同意制）</span>
+      <span class="badge-soft">面接の設定（紹介登録後）</span>
     </div>
-    <p class="company-note" style="margin-top:12px">本人確認は、担当者とのWeChatビデオ通話で行います（Zoom・対面も可）。</p>
+    <p class="company-note" style="margin-top:12px">本人確認は、担当者とのビデオ通話で行います（ご登録のSNS: WeChat・LINE・WhatsApp・Facebook など。Zoom・対面も可）。本人確認のあと、当社の基準（日本語・技能資格など）の審査を経て「紹介登録」されると、求人の個別提案が始まります。</p>
   </div>
 
   <div class="px" style="padding-top:8px">
@@ -87,9 +86,9 @@
 initPage({ chrome: 'public', lang: false });
 qs('#back-btn').innerHTML = icon('back');
 
-/* 5状態軸の表示例（m02の状態） */
+/* 4状態軸の表示例（m02の状態） */
 const m = MEMBERS.find(x => x.id === 'm02');
-qs('#axis-demo').innerHTML = ['membership', 'identity', 'readiness', 'employment', 'education'].map(ax =>
+qs('#axis-demo').innerHTML = ['membership', 'identity', 'readiness', 'employment'].map(ax =>
   '<div class="check-item"><div class="check-body" style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
   '<span class="check-title">' + esc(pick(STATE_DEFS[ax].label)) + '</span>' + stateChip(ax, m[ax]) + '</div></div>'
 ).join('');

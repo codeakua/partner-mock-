@@ -42,14 +42,15 @@ const rows = [
   ['氏名（漢字）', m.name],
   ['ピンイン', m.pinyin],
   ['生年月日', m.birth || '—'],
-  ['国籍', m.nationality === 'cn' ? '中国' : 'その他'],
-  ['居住国', m.residence === 'jp' ? '日本' : '中国'],
-  [m.residence === 'jp' ? '都道府県・市区' : '省・市', m.region],
-  ['WeChat ID', m.wechat],
+  ['性別', m.gender ? t('gender.' + m.gender) : '未回答'],
+  ['国籍', countryName(m.nationality)],
+  ['居住国', countryName(m.residence)],
+  [REGION_LABEL[m.residence] || '地域', m.region],
+  ['SNSの連絡先', snsText(m)],
   ['メールアドレス', m.email || '（未登録）メールがなくても利用できます'],
   ['電話番号', m.phone || '—'],
   ['希望表示言語', m.lang === 'zh' ? '簡体字' : '日本語'],
-  ['希望連絡手段', m.contactPref || 'WeChat'],
+  ['希望連絡手段', m.contactPref || (m.snsType ? SNS_LABEL[m.snsType] : '—')],
   ['連絡可能な時間帯', m.contactTime || '—'],
   ['このサイトを知った経緯', m.heardFrom || '—（任意）'],
   ['紹介者情報（任意）', '—（入会可否・紹介順序に影響しません）'],
@@ -65,7 +66,11 @@ qs('#content').innerHTML =
   '<div class="px" style="display:flex; flex-direction:column; gap:10px">' +
   '<button type="button" class="btn btn-outline btn-block" id="edit-btn">✏️ 編集する</button>' +
   '</div>' +
+  '<div id="contact-panel" style="margin-top:14px"></div>' +
   '<div class="note-box">同じ情報を他の画面で再入力する必要はありません。在留資格・資格・職歴はそれぞれの画面で管理します。</div>';
+
+/* 登録のあとに足した連絡先（2026-12-15）。登録時の連絡先と時間帯は上の一覧と「編集する」で扱う */
+mountContactPanel(qs('#contact-panel'), { extras: m.extraContacts, showHours: false });
 
 qs('#edit-btn').addEventListener('click', () =>
   showToast('モックのため編集画面は省略しています', 'file'));

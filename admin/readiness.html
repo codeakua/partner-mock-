@@ -30,7 +30,7 @@ initAdmin({ nav: 'readiness.html' });
 
 qs('#page').innerHTML =
   '<div class="admin-page-head"><div><h1>✅ 紹介準備判定</h1>' +
-  '<p class="admin-page-desc">表示用の3段階（求人提案可能→在留手続準備完了→就労開始可能）とは別に、判定の根拠チェック項目を保持します。判定の変更は理由つきで記録されます。</p></div></div>' +
+  '<p class="admin-page-desc">表示用の3段階（紹介登録=求人提案可能→在留手続準備完了→就労開始可能）とは別に、判定の根拠チェック項目を保持します。判定の変更は理由つきで記録されます。紹介登録（求人提案不可→可能）は担当者の判定と別のスタッフの承認（二者承認）で確定します。</p></div></div>' +
 
   '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' +
   '<th>会員</th><th>本人確認</th><th>紹介準備</th><th>主な未達・特記</th><th>操作</th>' +
@@ -44,13 +44,15 @@ qs('#page').innerHTML =
       '<td>' + (m.check ? '<span class="admin-cell-link" data-check="' + m.id + '">根拠を確認</span>' : '<span style="color:var(--text-faint); font-size:12px">チェック未入力</span>') + '</td></tr>';
   }).join('') + '</tbody></table></div>' +
 
-  '<div class="alert alert-info" style="margin-top:16px">📌 新我学堂の受講・修了、PR動画の有無は必須条件にしません。資格が結果待ちでも、未達条件と期限を明示すれば条件付き提案まで進められます（就労開始可能とは扱いません）。求人ごとの適合確認は提案作成時に行います。</div>';
+  '<div class="alert alert-info" style="margin-top:16px">📌 PR動画の有無は必須条件にしません。求人提案は、株式会社パートナーの紹介基準を満たすと確認し「紹介登録」した会員に限ります（条件付き提案は行わない方針。スイッチ conditional_proposals は無効を維持・2026-09-10）。基準に達していない会員には、足りない条件と再確認日を伝えます。求人ごとの適合確認は提案作成時に行います。生活習慣とお金の約束の確認は紹介登録の条件ではなく、企業に紹介する前（応募・面接・資料の共有の前）に面談で確かめます（2026-12-13）。</div>';
 
 qsa('[data-check]').forEach(b => b.addEventListener('click', () => {
   const m = memberOf(b.dataset.check);
-  const html = READINESS_STAGES.map(s => {
+  /* 2026-12-13: 生活習慣・お金の約束の確認は「企業に紹介する前の確認」（紹介登録の条件ではない） */
+  const html = [READINESS_STAGES[0], INTRODUCTION_GROUP, READINESS_STAGES[1], READINESS_STAGES[2]].map(s => {
     const checks = CHECKLISTS[s.id]; const my = (m.check && m.check[s.id]) || {};
     return '<h4 style="font-size:12.5px; font-weight:900; margin:12px 0 6px">' + esc(s.ja) + '</h4>' +
+      (s.id === INTRODUCTION_GROUP.id ? '<p class="admin-cell-sub" style="margin:0 0 4px">紹介登録の条件ではありません。済むまで、応募の記録・面接の登録・企業への資料の共有はできません。</p>' : '') +
       checks.map(c => {
         const st = my[c.id] || 'unmet';
         const mark = st === 'met' ? '✅' : st === 'pending' ? '⏳' : st === 'na' ? '➖' : '⬜';

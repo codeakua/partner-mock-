@@ -4,6 +4,9 @@
  * 管理画面は日本語のみ。
  * ======================================================= */
 
+const REGISTRATION_FLOW_NOTE = 'ログインできる状態は受付開始です。本人確認の完了で受付申込みが完了し、各種情報の入力・確認を経て紹介名簿に載せるかを審査します。本人確認済み・在籍だけでは紹介登録済みにはなりません。';
+const ACCOUNT_STATUS_NOTE = '「申込中」「在籍」はアカウント管理の状態です。本人確認・紹介登録とは別に管理します。';
+
 const ADMIN_NAV = [
   { group: '会員', items: [
     ['index.html', '📊', 'ダッシュボード'],
@@ -19,14 +22,12 @@ const ADMIN_NAV = [
     ['selection.html', '🗓️', '選考・手続'],
     ['shares.html', '🔗', '企業共有リンク']
   ]},
-  { group: '連携', items: [
-    ['school.html', '🏫', '新我学堂連携']
-  ]},
   { group: '運営', items: [
     ['notices.html', '📣', '配信・連絡タスク'],
     ['tickets.html', '🎫', '相談・通報'],
     ['consents.html', '🖋️', '同意・規約版'],
     ['retention.html', '🗄️', '保存・削除'],
+    ['statistics.html', '📊', '統計データ'],
     ['settings.html', '🧯', '権限・スイッチ・監査']
   ]}
 ];
@@ -40,9 +41,10 @@ function initAdmin(opts) {
   const sb = qs('#admin-sidebar');
   if (sb) {
     sb.innerHTML =
+      '<button class="admin-menu-toggle" type="button" aria-expanded="false" aria-controls="admin-menu admin-account-menu"><span aria-hidden="true">☰</span>メニュー</button>' +
       '<a class="admin-brand" href="index.html"><span class="brand-mark">🤝</span>' +
       '<span><b>パートナー管理</b><span>パートナー求職会員Webシステム</span></span></a>' +
-      '<nav class="admin-menu">' +
+      '<nav class="admin-menu" id="admin-menu" aria-label="管理メニュー">' +
       ADMIN_NAV.map(g =>
         '<div class="admin-group-label">' + esc(g.group) + '</div>' +
         g.items.map(it =>
@@ -50,10 +52,23 @@ function initAdmin(opts) {
           '<span class="admin-nav-emoji">' + it[1] + '</span>' + esc(it[2]) + '</a>'
         ).join('')
       ).join('') + '</nav>' +
-      '<div class="admin-sidebar-foot">' +
+      '<div class="admin-sidebar-foot" id="admin-account-menu">' +
       '<div class="admin-user">🧑‍💻 佐藤（サンプル・担当者）</div>' +
       '<a class="admin-nav-item" href="../guide.html"><span class="admin-nav-emoji">🧪</span>モックガイド</a>' +
       '</div>';
+    const toggle = sb.querySelector('.admin-menu-toggle');
+    const setMenu = open => {
+      sb.classList.toggle('is-menu-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.innerHTML = '<span aria-hidden="true">' + (open ? '×' : '☰') + '</span>' + (open ? '閉じる' : 'メニュー');
+    };
+    toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+    sb.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setMenu(false);
+        toggle.focus();
+      }
+    });
   }
 
   /* モック帯（admin-mainの先頭へ） */
@@ -67,6 +82,36 @@ function initAdmin(opts) {
 
   renderDemoHandle();
   checkGuard({ as: 'admin', allowed: ['admin'] });
+
+  /* 各画面の再描画後も、表の見出しからスマホ用ラベルを同期する。 */
+  const page = qs('.admin-page');
+  if (page) {
+    const enhance = () => {
+      page.querySelectorAll('.admin-table').forEach(table => {
+        const headings = Array.from(table.querySelectorAll('thead th')).map(th => th.textContent.trim() || '操作');
+        if (!headings.length) return;
+        table.classList.add('admin-table-cards');
+        table.setAttribute('role', 'table');
+        table.querySelectorAll('thead, tbody').forEach(group => group.setAttribute('role', 'rowgroup'));
+        table.querySelectorAll('tr').forEach(row => row.setAttribute('role', 'row'));
+        table.querySelectorAll('thead th').forEach(th => { th.scope = 'col'; th.setAttribute('role', 'columnheader'); });
+        table.querySelectorAll('tbody tr').forEach(row => {
+          let column = 0;
+          Array.from(row.cells).forEach(cell => {
+            cell.setAttribute('role', 'cell');
+            if (cell.colSpan === 1) cell.dataset.label = headings[column] || '操作';
+            column += cell.colSpan;
+          });
+        });
+      });
+      page.querySelectorAll('[style]').forEach(el => {
+        if (el.style.minWidth) el.classList.add('admin-fluid');
+        if (el.style.gridTemplateColumns) el.classList.add('admin-form-grid');
+      });
+    };
+    new MutationObserver(enhance).observe(page, { childList: true, subtree: true });
+    enhance();
+  }
 }
 
 /* 管理用バッジ */

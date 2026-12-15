@@ -27,7 +27,7 @@
   </div>
 
   <div class="alert alert-warn" style="margin-top:6px">
-    <b>お約束:</b> 未確定の料金・実績数値・連絡先は表示していません（「掲載準備中」「準備中」表示。枠だけ確保しています）。有料職業紹介事業の許可番号は、許可証の写しで確認済みのため表示しています。教育側（新我学堂）の会員制度の名称は、本システムの名称・区分には使用していません。
+    <b>お約束:</b> 未確定の料金・実績数値・連絡先は表示していません（「掲載準備中」「準備中」表示。枠だけ確保しています）。有料職業紹介事業の許可番号は、許可証の写しで確認済みのため表示しています。他社の会員制度の名称は、本システムの名称・区分には使用していません。
   </div>
 
   <h2 class="sec-h">1. まずロールを選ぶ</h2>
@@ -39,7 +39,7 @@
     <div class="how-step"><div class="how-num">1</div><div class="how-body"><h3>公開ページ</h3><p>トップ → 費用（無料と金銭要求の禁止） → 登録から就労まで → 会員登録ウィザード</p></div></div>
     <div class="how-step"><div class="how-num">2</div><div class="how-body"><h3>会員（本人確認済み）</h3><p>ホームの「次に行うこと」 → 求人提案の回答（希望する/相談したい/見送る） → 紹介準備状況 → 選考・手続</p></div></div>
     <div class="how-step"><div class="how-num">3</div><div class="how-body"><h3>パートナー管理（PC推奨）</h3><p>ダッシュボードの期限超過 → 求人マスターの二者承認と建設ゲート → 企業共有リンク → 機能スイッチ・監査</p></div></div>
-    <div class="how-step"><div class="how-num">4</div><div class="how-body"><h3>外部向け限定画面</h3><p>企業ゲスト（6桁コード → 資料閲覧） → 新我学堂担当者画面</p></div></div>
+    <div class="how-step"><div class="how-num">4</div><div class="how-body"><h3>外部向け限定画面</h3><p>企業ゲスト（6桁コード → 資料閲覧）</p></div></div>
   </div>
 
   <div id="page-groups"></div>
@@ -53,7 +53,7 @@
     <div class="menu-item"><span class="m-icon">🎦</span><span class="m-main">PR動画は初期無効（DISABLED_DEFAULT）<span class="m-sub">会員 &gt; 書類・PR動画で、機能スイッチ無効時の見えかたを確認できます。</span></span></div>
   </div>
 
-  <div class="note-box">このモックに含まれないもの: 実際の認証・DB・RLS・ファイルアップロード・メール/WeChat送信・機能スイッチの実制御。これらは要件定義書 Phase 0（技術検証）以降で実装します。</div>
+  <div class="note-box">このモックに含まれないもの: 実際の認証・DB・RLS・ファイルアップロード・メール/SNS送信・機能スイッチの実制御。これらは要件定義書 Phase 0（技術検証）以降で実装します。</div>
 
   <footer class="footer">© 2026 株式会社パートナー<br>このサイトはモック（画面見本）です</footer>
 </div>
@@ -66,7 +66,7 @@ initPage({ chrome: 'public', lang: false });
 qs('#back-btn').innerHTML = icon('back');
 
 /* ロール一覧 */
-const roleIds = ['guest', 'member_pre', 'member_verified', 'admin', 'school', 'company'];
+const roleIds = ['guest', 'member_pre', 'member_verified', 'admin', 'company'];
 qs('#role-list').innerHTML = roleIds.map(r =>
   '<button type="button" class="menu-item" data-role="' + r + '">' +
   '<span class="m-icon" style="font-size:17px; background:#F1F2F5">' + ROLES[r].emoji + '</span>' +
@@ -78,13 +78,12 @@ qsa('#role-list [data-role]').forEach(b => b.addEventListener('click', () => set
 
 /* 全画面一覧 */
 const GROUPS = [
-  { title: '公開ページ（12画面）', note: 'どのロールでも閲覧できます。', pages: [
+  { title: '公開ページ（11画面）', note: 'どのロールでも閲覧できます。', pages: [
     ['index.html', 'トップ', '🏠'],
     ['about.html', 'パートナー求職会員とは', 'ℹ️'],
     ['services.html', '利用できるサービス', '🧰'],
     ['flow.html', '登録から就労まで', '🗺️'],
     ['fees.html', '費用と禁止される金銭要求', '🈚'],
-    ['school-relation.html', '新我学堂との関係', '🏫'],
     ['faq.html', 'よくある質問', '❓'],
     ['register.html', '会員登録（4ステップ）', '📝'],
     ['contact.html', '相談・通報（非会員）', '🛡️'],
@@ -92,8 +91,8 @@ const GROUPS = [
     ['login.html', 'ログイン＋デモログイン', '🔑'],
     ['guide.html', 'モックガイド（このページ）', '🧪']
   ]},
-  { title: '会員ページ（16画面）', note: 'ロール「会員」で閲覧。本人確認前は一部機能が制限されます。', pages: [
-    ['member/home.html', 'ホーム（次に行うこと・5状態軸）', '🏠'],
+  { title: '会員ページ（15画面）', note: 'ロール「会員」で閲覧。本人確認前は一部機能が制限されます。', pages: [
+    ['member/home.html', 'ホーム（次に行うこと・4状態軸）', '🏠'],
     ['member/profile.html', '基本プロフィール', '🪪'],
     ['member/residence.html', '在留資格・旅券', '🛂'],
     ['member/skills.html', '日本語・技能資格', '🎓'],
@@ -104,7 +103,6 @@ const GROUPS = [
     ['member/proposals.html', '求人提案（一覧）', '💼'],
     ['member/proposal.html?id=p01', '求人提案（詳細・回答）', '✉️'],
     ['member/selection.html', '面接・選考・内定・在留手続', '🗂️'],
-    ['member/learning.html', '学習状況・新我学堂連携', '📚'],
     ['member/notices.html', 'お知らせ', '🔔'],
     ['member/support.html', '相談・通報', '💬'],
     ['member/consents.html', '同意・共有履歴', '🖋️'],
@@ -113,7 +111,7 @@ const GROUPS = [
   { title: 'パートナー管理ページ（16画面）', note: 'ロール「パートナー担当者」で閲覧。PC幅推奨・日本語のみ。', pages: [
     ['admin/index.html', 'ダッシュボード・期限超過', '📊'],
     ['admin/members.html', '会員検索・担当割当', '👥'],
-    ['admin/identity.html', '本人確認（WeChatビデオ記録）', '🪪'],
+    ['admin/identity.html', '本人確認（SNSのビデオ通話の記録）', '🪪'],
     ['admin/qualifications.html', '資格・書類確認', '🔍'],
     ['admin/readiness.html', '紹介準備判定', '✅'],
     ['admin/companies.html', '企業・担当者', '🏢'],
@@ -121,17 +119,16 @@ const GROUPS = [
     ['admin/proposals.html', '個別求人提案', '📮'],
     ['admin/selection.html', '面接・選考・内定・在留手続', '🗓️'],
     ['admin/shares.html', '企業共有リンク', '🔗'],
-    ['admin/school.html', '新我学堂連携', '🏫'],
     ['admin/notices.html', 'お知らせ・外部連絡タスク', '📣'],
     ['admin/tickets.html', '相談・通報チケット', '🎫'],
     ['admin/consents.html', '同意・規約版', '🖋️'],
     ['admin/retention.html', '保存・削除', '🗄️'],
+    ['admin/statistics.html', '統計データ', '📊'],
     ['admin/settings.html', '権限・機能スイッチ・監査', '🧯']
   ]},
-  { title: '外部向け限定画面（3画面）', note: '企業ゲストと新我学堂担当者だけが使う画面です。', pages: [
+  { title: '外部向け限定画面（2画面）', note: '企業ゲストだけが使う画面です。', pages: [
     ['guest/index.html', '企業ゲスト: メール確認コード入力', '🔢'],
-    ['guest/materials.html', '企業ゲスト: 候補者資料の閲覧', '📁'],
-    ['school/index.html', '新我学堂担当者用の限定画面', '🏫']
+    ['guest/materials.html', '企業ゲスト: 候補者資料の閲覧', '📁']
   ]}
 ];
 

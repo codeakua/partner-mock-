@@ -37,6 +37,19 @@ initPage({
 qs('#back-btn').innerHTML = icon('back');
 
 const m = currentMember() || MEMBERS.find(x => x.id === 'm02');
+
+/* 同意文書の本文（要件書14.1）。同意する前に読めるようにする。
+ * 簡体字が先・日本語が後（2026-08-27決定）。日本語が正文、簡体字は参考訳。 */
+function consentBodyHtml(kind) {
+  const doc = CONSENT_DOCS[kind];
+  if (!doc) return '';
+  return '<details class="consent-details"><summary>同意する内容（全文）を読む</summary>' +
+    '<div class="consent-body">' +
+    '<div class="consent-lang"><span class="consent-lang-label">中国語（参考訳）</span><p>' + esc(doc.zh) + '</p></div>' +
+    '<div class="consent-lang"><span class="consent-lang-label">日本語（正文）</span><p>' + esc(doc.ja) + '</p></div>' +
+    '<p class="hint">日本語を正文とし、中国語は参考訳です。内容が異なる場合は日本語が優先します。 版: ' + esc(doc.version) + '</p>' +
+    '</div></details>';
+}
 const myConsents = CONSENTS.filter(c => c.memberId === m.id);
 const myShares = SHARES.filter(s => s.memberId === m.id);
 
@@ -51,7 +64,8 @@ qs('#content').innerHTML =
     return '<div class="file-row"><div class="f-icon">' + (active ? '✅' : '➖') + '</div>' +
       '<div class="f-main"><div class="f-name">' + esc(c.purpose) + '</div>' +
       '<div class="f-meta">' + (active ? '版 ' + esc(c.version) + '（' + esc(c.lang) + '）｜' + esc(c.at) : esc(c.detail || '未同意')) + '</div>' +
-      (c.detail && active ? '<div class="f-meta">' + esc(c.detail) + '</div>' : '') + '</div>' +
+      (c.detail && active ? '<div class="f-meta">' + esc(c.detail) + '</div>' : '') +
+      consentBodyHtml(c.kind) + '</div>' +
       (active
         ? '<button type="button" class="btn btn-ghost btn-sm" data-wd="' + c.id + '" style="height:34px; padding:0 10px; font-size:11.5px; color:var(--danger)">撤回</button>'
         : '<span class="status-chip st-muted">未同意</span>') +

@@ -41,8 +41,12 @@ qs('#page').innerHTML =
   '<p class="admin-page-desc">基準日: ' + MOCK_TODAY + '（モックの日付は固定です）</p></div>' +
   '<div class="admin-head-actions"><button type="button" class="btn btn-outline" onclick="mockAction()">📤 日次レポート出力</button></div></div>' +
 
+  '<p class="admin-hint">' + REGISTRATION_FLOW_NOTE + '</p>' +
+  '<p class="admin-hint">' + ACCOUNT_STATUS_NOTE + '</p>' +
+  '<p class="admin-hint">申込中には本人確認済みの人も含まれます。</p>' +
   '<div class="admin-kpis">' +
-  '<div class="admin-kpi"><span>在籍会員</span><b>' + MEMBERS.filter(m => m.membership === 'active').length + '</b></div>' +
+  '<div class="admin-kpi"><span>在籍(アカウント管理)</span><b>' + MEMBERS.filter(m => m.membership === 'active').length + '</b></div>' +
+  '<div class="admin-kpi"><span>申込中(受付審査前)</span><b>' + MEMBERS.filter(m => m.membership === 'applied').length + '</b></div>' +
   '<div class="admin-kpi"><span>本人確認 未完了</span><b>' + idPending + '</b></div>' +
   '<div class="admin-kpi"><span>回答待ちの提案</span><b>' + pendingProps + '</b></div>' +
   '<div class="admin-kpi is-alert"><span>期限超過・要対応</span><b>' + (overdueTasks + expiredProps + reapproval) + '</b></div>' +

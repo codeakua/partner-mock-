@@ -7,7 +7,7 @@
 
 const MOCK_TODAY = '2026-08-06';
 
-/* ---------- 5つの状態軸（要件書 8.5） ----------
+/* ---------- 4つの状態軸（要件書 8.5） ----------
  * ラベル・色はここで一元定義し、stateChip() 経由でのみ描画する。 */
 const STATE_DEFS = {
   membership: {
@@ -31,8 +31,10 @@ const STATE_DEFS = {
   readiness: {
     label: { ja: '紹介準備', zh: '推荐准备' },
     values: {
-      not_ready:         { ja: '求人提案不可',     zh: '暂不可提案',     tone: 'muted' },
-      proposable:        { ja: '求人提案可能',     zh: '可接收职位提案', tone: 'info' },
+      not_ready:         { ja: '紹介登録前',       zh: '推荐登记前',     tone: 'muted' },
+      /* 表示専用: 本人確認済みでまだ紹介登録されていない間(要件書 O-19・2026-09-17) */
+      screening:         { ja: '紹介登録の審査中', zh: '推荐登记审核中', tone: 'warn' },
+      proposable:        { ja: '紹介登録済み（求人提案可能）', zh: '已推荐登记（可接收职位提案）', tone: 'info' },
       immigration_ready: { ja: '在留手続準備完了', zh: '在留手续准备完成', tone: 'ok' },
       work_ready:        { ja: '就労開始可能',     zh: '可开始工作',     tone: 'ok' }
     }
@@ -46,18 +48,6 @@ const STATE_DEFS = {
       working:        { ja: '就労中',   zh: '在职',     tone: 'ok' },
       seeking_change: { ja: '転職希望', zh: '希望换工作', tone: 'warn' },
       returned:       { ja: '帰国',     zh: '已回国',   tone: 'muted' }
-    }
-  },
-  education: {
-    label: { ja: '教育連携', zh: '教育合作' },
-    values: {
-      none:            { ja: '未希望',   zh: '未申请',   tone: 'muted' },
-      interested:      { ja: '案内希望', zh: '希望了解', tone: 'info' },
-      consent_pending: { ja: '同意待ち', zh: '待同意',   tone: 'warn' },
-      shared:          { ja: '共有済み', zh: '已共享',   tone: 'info' },
-      learning:        { ja: '受講中',   zh: '学习中',   tone: 'ok' },
-      finished:        { ja: '終了',     zh: '已结束',   tone: 'muted' },
-      withdrawn:       { ja: '撤回',     zh: '已撤回',   tone: 'danger' }
     }
   }
 };
@@ -84,23 +74,35 @@ const FIELDS = [
 
 /* ---------- 紹介準備3段階と根拠チェック（要件書 8.5〜8.6） ---------- */
 const READINESS_STAGES = [
-  { id: 'proposable',        ja: '求人提案可能',     zh: '可接收职位提案' },
+  { id: 'proposable',        ja: '紹介登録（求人提案可能）', zh: '推荐登记（可接收职位提案）' },
   { id: 'immigration_ready', ja: '在留手続準備完了', zh: '在留手续准备完成' },
   { id: 'work_ready',        ja: '就労開始可能',     zh: '可开始工作' }
 ];
 
+/* 企業に紹介する前の確認のまとまり（2026-12-13 事業責任者の決定。紹介準備の段階ではない） */
+const INTRODUCTION_GROUP = { id: 'introduction', ja: '企業に紹介する前の確認', zh: '向企业推荐前的确认',
+  desc: '紹介登録のあと、企業にあなたを紹介する（応募・面接）前に、担当者が面談で確かめます。紹介登録の条件ではありません。' };
+
+/* 第1段階は「紹介登録」の基準（要件書 O-19・2026-09-17 改定）。日本語・技能を第2段階から移し、生活習慣（自己管理）を足した。
+ * 2026-12-13: 生活習慣とお金の約束の確認は紹介登録の条件から外し、企業に紹介する前の確認（introduction）へ移した。
+ * 会員画面には項目名だけを出し、水準の数値は出さない（基準は内部規定） */
 const CHECKLISTS = {
   proposable: [
-    { id: 'profile',  ja: 'プロフィール完成',            note: '基本情報・連絡手段の入力' },
-    { id: 'identity', ja: '本人確認済み',                note: 'WeChatビデオ通話などによる本人確認' },
-    { id: 'prefs',    ja: '希望条件と連絡手段の確認',    note: '希望職種・勤務地・連絡可能時間' },
-    { id: 'docs',     ja: '提案資料（履歴書等）の完成',  note: '履歴書・職務経歴書の確認済み版' },
-    { id: 'consent',  ja: '本人の提案意思・共有同意',    note: '個別求人提案への同意' }
+    { id: 'profile',   ja: 'プロフィール完成',            note: '基本情報・連絡手段の入力' },
+    { id: 'identity',  ja: '本人確認済み',                note: 'ビデオ通話（ご登録のSNSなど）による本人確認' },
+    { id: 'jp',        ja: '日本語の確認',                note: 'JLPT / JFT-Basic 等の証明を担当者が確認します' },
+    { id: 'skill',     ja: '特定技能の資格の確認',        note: '技能試験の合格証明、または在留資格「特定技能」を担当者が確認します' },
+    { id: 'prefs',     ja: '希望条件と連絡手段の確認',    note: '希望職種・勤務地・連絡可能時間' },
+    { id: 'docs',      ja: '提案資料（履歴書等）の完成',  note: '履歴書・職務経歴書の確認済み版' },
+    { id: 'consent',   ja: '本人の提案意思・共有同意',    note: '個別求人提案への同意' }
+  ],
+  /* 企業に紹介する前の確認（2026-12-13）。紹介準備の段階ではなく、紹介登録の後・企業に紹介する前に面談で確かめる */
+  introduction: [
+    { id: 'lifestyle', ja: '生活習慣（自己管理）の確認',  note: '時間・連絡・期限を守れているかを、面談と日々のやり取りで確認します' },
+    { id: 'payments',  ja: 'お金の約束の確認（保証金・違約金・仲介者への支払い）', note: '保証金や違約金の約束がないか、仲介者へいくら払ったか（払う約束をしているか）を、担当者が面談で確かめます。あなたを守るための確認です' }
   ],
   immigration_ready: [
     { id: 'visa',     ja: '対象在留資格の確認',          note: '在留カード・資格の原本確認（国外在住者は該当なし）' },
-    { id: 'skill',    ja: '技能試験・免除根拠の確認',    note: '合格証明または技能実習2号良好修了' },
-    { id: 'jp',       ja: '日本語要件の確認',            note: 'JLPT / JFT-Basic 等の証明' },
     { id: 'passport', ja: '旅券の有効期限確認',          note: '原本確認と期限' },
     { id: 'route',    ja: '手続経路の確認',              note: '変更・更新・在留資格認定証明書等' }
   ],
@@ -111,25 +113,44 @@ const CHECKLISTS = {
   ]
 };
 
+/* ---------- SNS の連絡先（2026-10-15。WeChat・LINE・WhatsApp・Facebook から選ぶ。それまでは WeChat ID） ---------- */
+const SNS_LABEL = { wechat: 'WeChat', line: 'LINE', whatsapp: 'WhatsApp', facebook: 'Facebook' };
+/** 「LINE: line_demo」の形。無ければ — */
+function snsText(m) { return m && m.snsType && m.snsId ? SNS_LABEL[m.snsType] + ': ' + m.snsId : '—'; }
+/** 会員が登録のあとに足した連絡先を、足した日時つきで並べる（2026-12-15。本人確認の一覧・会員の詳細。管理画面用なので日本語だけ） */
+function extraContactLines(m) {
+  return (m.extraContacts || []).map(c =>
+    (SNS_LABEL[c.kind] || { phone: '電話', email: 'メール' }[c.kind]) + ': ' + c.value + '（' + c.at + ' に追加）');
+}
+
+/* ---------- 国籍・居住国（2026-10-15 にインドネシア・ベトナムを追加） ---------- */
+const COUNTRY_NAME = { jp: '日本', cn: '中国', id: 'インドネシア', vn: 'ベトナム', other: 'その他' };
+const COUNTRY_FLAG = { jp: '🇯🇵', cn: '🇨🇳', id: '🇮🇩', vn: '🇻🇳' };
+/** 地域の見出し（日本=都道府県・市区／中国=省・市／インドネシア=州・市／ベトナム=省・市） */
+const REGION_LABEL = { jp: '都道府県・市区', cn: '省・市', id: '州・市', vn: '省・市' };
+function countryName(code) { return code ? (COUNTRY_NAME[code] || code) : '—'; }
+
 /* ---------- 会員（架空） ---------- */
 const MEMBERS = [
   {
     id: 'm01', no: 'P-20260801-0003',
+    gender: 'female',
     name: '王 丽', pinyin: 'WANG LI', avatar: '王',
     residence: 'cn', region: '山東省青島市', birth: '1998-04-12',
-    nationality: 'cn', wechat: 'wl_demo_0801', email: null, phone: '+86 130-0000-0000',
+    nationality: 'cn', snsType: 'wechat', snsId: 'wl_demo_0801', email: null, phone: '+86 130-0000-0000',
     lang: 'zh', contactPref: 'WeChat', contactTime: '平日 19:00-22:00（中国時間）',
     heardFrom: '友人',
     membership: 'active', identity: 'unverified', readiness: 'not_ready',
-    employment: 'none', education: 'interested',
+    employment: 'none',
     staff: '佐藤（サンプル）',
     visa: null, visaNote: '日本国外在住・対象外',
     jlpt: 'なし', jft: '申込済（2026-09受験予定）', skillExam: '未受験',
     wishFields: ['care', 'food_mfg'], wishArea: '関東・関西',
     joinDate: '2026-08-01',
     check: {
-      proposable: { profile: 'met', identity: 'unmet', prefs: 'met', docs: 'unmet', consent: 'unmet' },
-      immigration_ready: { visa: 'na', skill: 'unmet', jp: 'unmet', passport: 'unmet', route: 'unmet' },
+      proposable: { profile: 'met', identity: 'unmet', jp: 'unmet', skill: 'unmet', prefs: 'met', docs: 'unmet', consent: 'unmet' },
+      introduction: { lifestyle: 'unmet', payments: 'unmet' },
+      immigration_ready: { visa: 'na', passport: 'unmet', route: 'unmet' },
       work_ready: { immigration: 'unmet', contract: 'unmet', start: 'unmet' }
     },
     checkNotes: {
@@ -143,13 +164,15 @@ const MEMBERS = [
   },
   {
     id: 'm02', no: 'P-20260712-0001',
+    gender: 'male', qualificationEvidence: { jlpt: true, skill: true },
     name: '李 明', pinyin: 'LI MING', avatar: '李',
     residence: 'jp', region: '埼玉県川口市', birth: '1996-11-03',
-    nationality: 'cn', wechat: 'lm_demo_0712', email: 'li.ming.demo@example.com', phone: '+81 80-0000-0000',
+    nationality: 'cn', snsType: 'wechat', snsId: 'lm_demo_0712', email: 'li.ming.demo@example.com', phone: '+81 80-0000-0000',
     lang: 'ja', contactPref: 'WeChat / メール', contactTime: '平日 18:00以降',
     heardFrom: '株式会社パートナー',
+    extraContacts: [{ kind: 'line', value: 'lm_line_demo', at: '2026-07-12 20:40' }],
     membership: 'active', identity: 'verified', identityDate: '2026-07-15', identityBy: '佐藤（サンプル）', identityMethod: 'WeChatビデオ通話',
-    readiness: 'proposable', employment: 'in_selection', education: 'none',
+    readiness: 'proposable', employment: 'in_selection',
     staff: '佐藤（サンプル）',
     visa: '特定技能1号（飲食料品製造業）', visaLimit: '2027-03-20',
     residenceCard: '確認済み（2026-07-18）', passport: '有効期限 2030-05-11（確認済み）',
@@ -159,8 +182,9 @@ const MEMBERS = [
     wishStart: '2026-10以降', joinDate: '2026-07-12',
     /* 在留手続準備完了に向けた未達: 宿泊分野の技能試験（j06向け）は結果待ち */
     check: {
-      proposable: { profile: 'met', identity: 'met', prefs: 'met', docs: 'met', consent: 'met' },
-      immigration_ready: { visa: 'met', skill: 'pending', jp: 'met', passport: 'met', route: 'unmet' },
+      proposable: { profile: 'met', identity: 'met', jp: 'met', skill: 'met', prefs: 'met', docs: 'met', consent: 'met' },
+      introduction: { lifestyle: 'met', payments: 'met' },
+      immigration_ready: { visa: 'met', passport: 'met', route: 'unmet' },
       work_ready: { immigration: 'unmet', contract: 'unmet', start: 'unmet' }
     },
     checkNotes: {
@@ -170,39 +194,56 @@ const MEMBERS = [
   },
   {
     id: 'm03', no: 'P-20260715-0002', name: '张 伟', pinyin: 'ZHANG WEI', avatar: '张',
+    gender: 'male', birth: '1989-06-18', jlpt: 'N2 合格', skillExam: '工業製品製造業 合格',
+    qualificationEvidence: { jlpt: true, skill: true }, visa: '特定技能2号', visaLimit: '2027-08-01', residenceCard: '確認済み',
     residence: 'jp', region: '大阪府大阪市', membership: 'active', identity: 'verified',
-    readiness: 'immigration_ready', employment: 'offer', education: 'none',
-    staff: '高橋（サンプル）', wishFields: ['manufacturing'], email: null, wechat: 'zw_demo', joinDate: '2026-07-15'
+    readiness: 'immigration_ready', employment: 'offer',
+    staff: '高橋（サンプル）', wishFields: ['manufacturing'], email: null, snsType: 'wechat', snsId: 'zw_demo', joinDate: '2026-07-15'
   },
   {
     id: 'm04', no: 'P-20260718-0004', name: '刘 芳', pinyin: 'LIU FANG', avatar: '刘',
+    gender: 'female', birth: '2003-11-05', jlpt: 'N3 合格',
     residence: 'cn', region: '遼寧省大連市', membership: 'active', identity: 'verified',
-    readiness: 'not_ready', employment: 'none', education: 'learning',
-    staff: '佐藤（サンプル）', wishFields: ['care'], email: null, wechat: 'lf_demo', joinDate: '2026-07-18'
+    readiness: 'not_ready', employment: 'none',
+    staff: '佐藤（サンプル）', wishFields: ['care'], email: null, snsType: 'wechat', snsId: 'lf_demo', joinDate: '2026-07-18'
   },
   {
     id: 'm05', no: 'P-20260720-0005', name: '陈 静', pinyin: 'CHEN JING', avatar: '陈',
+    gender: 'female', birth: '1983-03-24', jft: '合格', skillExam: '外食業 合格', qualificationEvidence: { jft: true, skill: true },
+    visa: '特定技能1号', visaLimit: '2027-06-20', residenceCard: '確認済み',
     residence: 'jp', region: '愛知県名古屋市', membership: 'active', identity: 'verified',
-    readiness: 'work_ready', employment: 'working', education: 'finished',
-    staff: '高橋（サンプル）', wishFields: ['restaurant'], email: 'chen.j.demo@example.com', wechat: 'cj_demo', joinDate: '2026-06-20'
+    readiness: 'work_ready', employment: 'working',
+    staff: '高橋（サンプル）', wishFields: ['restaurant'], email: 'chen.j.demo@example.com', snsType: 'wechat', snsId: 'cj_demo', joinDate: '2026-06-20'
   },
   {
     id: 'm06', no: 'P-20260722-0006', name: '杨 光', pinyin: 'YANG GUANG', avatar: '杨',
+    gender: 'prefer_not_to_say', birth: '2000-02-29',
     residence: 'jp', region: '千葉県船橋市', membership: 'active', identity: 'in_progress',
-    readiness: 'not_ready', employment: 'none', education: 'withdrawn',
-    staff: '（未割当）', wishFields: ['transport'], email: null, wechat: 'yg_demo', joinDate: '2026-07-22'
+    readiness: 'not_ready', employment: 'none',
+    staff: '（未割当）', wishFields: ['transport'], email: null, snsType: 'wechat', snsId: 'yg_demo', joinDate: '2026-07-22'
   },
   {
     id: 'm07', no: 'P-20260725-0007', name: '赵 敏', pinyin: 'ZHAO MIN', avatar: '赵',
+    birth: '1974-08-06', jlpt: 'N5 合格',
     residence: 'cn', region: '吉林省長春市', membership: 'active', identity: 'verified',
-    readiness: 'not_ready', employment: 'none', education: 'shared',
-    staff: '佐藤（サンプル）', wishFields: ['food_mfg'], email: null, wechat: 'zm_demo', joinDate: '2026-07-25'
+    readiness: 'not_ready', employment: 'none',
+    staff: '佐藤（サンプル）', wishFields: ['food_mfg'], email: null, snsType: 'wechat', snsId: 'zm_demo', joinDate: '2026-07-25'
   },
   {
     id: 'm08', no: 'P-20260730-0008', name: '孙 琳', pinyin: 'SUN LIN', avatar: '孙',
+    gender: 'female', birth: '2007-10-13', jlpt: 'N4 合格', skillExam: '宿泊 合格',
     residence: 'jp', region: '東京都足立区', membership: 'applied', identity: 'unverified',
-    readiness: 'not_ready', employment: 'none', education: 'none',
-    staff: '（未割当）', wishFields: ['accommodation'], email: 'sun.lin.demo@example.com', wechat: 'sl_demo', joinDate: '2026-08-05'
+    readiness: 'not_ready', employment: 'none',
+    staff: '（未割当）', wishFields: ['accommodation'], email: 'sun.lin.demo@example.com', snsType: 'line', snsId: 'sl_line_demo', joinDate: '2026-08-05',
+    contactTime: '平日 19:00以降', extraContacts: [{ kind: 'wechat', value: 'sl_wx_demo', at: '2026-08-05 21:10' }]
+  },
+  /* 2026-10-15 追加: 日本在住のベトナム国籍の会員（架空） */
+  {
+    id: 'm09', no: 'P-20260801-0009', name: 'Nguyễn Văn An（架空）', pinyin: 'NGUYEN VAN AN', avatar: 'N',
+    gender: 'male', birth: '1999-05-20', nationality: 'vn', jlpt: 'N4 合格',
+    residence: 'jp', region: '埼玉県川口市', membership: 'applied', identity: 'unverified',
+    readiness: 'not_ready', employment: 'none',
+    staff: '（未割当）', wishFields: ['food_mfg'], email: null, phone: '+81 80-0000-0009', snsType: 'whatsapp', snsId: '+84 90-000-0009', joinDate: '2026-08-01'
   }
 ];
 
@@ -229,7 +270,7 @@ const COMPANIES = [
   {
     id: 'c04', name: 'サンプル建設工業株式会社', area: '埼玉県川越市', field: 'construction',
     contact: '総務部 渡辺（サンプル）', employees: '64名', foreign: '外国人雇用あり（6名）',
-    tradeStatus: '取引中', referStatus: 'blocked', referNote: '建設業務: 適法な紹介主体・経路の証憑確認まで紹介停止',
+    tradeStatus: '取引中', referStatus: 'blocked', referNote: '建設業務: 紹介主体はパートナー協同組合（組合員として確認済み）。情報提供契約の締結まで紹介停止',
     housing: '寮あり', checkedAt: '2026-07-01'
   },
   {
@@ -298,11 +339,11 @@ const JOBS = [
     hours: '8:00-17:00（休憩90分）', holidays: '日曜・祝日ほか',
     duties: { ja: ['型枠の加工・組立・解体', '資材の運搬', '現場の整理整頓'], zh: ['模板加工·组装·拆卸', '材料搬运', '现场整理'] },
     requirements: { ja: '技能: 建設分野 技能評価試験 合格', zh: '技能: 建筑领域技能评价考试合格' },
-    routes: '（提案停止中）',
+    routes: '（提案停止中）紹介主体: パートナー協同組合（無料職業紹介事業）',
     approval: 'approved', approvedBy: ['高橋（サンプル）', '山口（サンプル・承認者）'], approvedAt: '2026-07-10',
     legalGate: 'blocked',
-    legalCategory: '建設業務（一般の有料職業紹介では取扱不可）',
-    legalNote: '適法な紹介主体・経路（placement_operator / placement_route）の証憑が登録・承認されるまで、システムが提案作成をブロックしています。',
+    legalCategory: '建設業務（株式会社パートナーの有料職業紹介では取扱不可。パートナー協同組合の無料職業紹介事業で取り扱う）',
+    legalNote: '紹介主体（placement_operator）はパートナー協同組合、求人企業は組合員として確認済みです。株式会社パートナーと同組合の情報提供契約、および本人の第三者提供同意が登録・承認されるまで、システムが提案作成をブロックしています。',
     interpreter: 'あり', interview: '未設定'
   },
   {
@@ -343,19 +384,11 @@ const PROPOSALS = [
     status: 'pending',
     staff: '佐藤（サンプル）',
     message: {
-      ja: '技能実習で経験されたそう菜製造の現場です。寮の相談も可能です。未達条件が1件ありますが、条件付きでご提案します。',
-      zh: '这是您在技能实习中有经验的熟食制造现场。宿舍可协商。有1项未满足条件，作为附条件提案推荐给您。'
+      ja: '技能実習で経験されたそう菜製造の現場です。寮の相談も可能です。在留資格変更の手続経路は担当者が確認済みです。',
+      zh: '这是您在技能实习中有经验的熟食制造现场。宿舍可协商。在留资格变更的手续路径已由负责人确认。'
     },
-    unmet: [
-      {
-        ja: '在留資格変更の手続経路が確認中です（担当者と確認を進めています）',
-        zh: '在留资格变更的手续路径正在确认中（正与负责人确认）'
-      }
-    ],
-    unmetNote: {
-      ja: '条件が整わない場合、この提案は取り消されることがあります。取り消しは不利益な記録になりません。',
-      zh: '如条件未能满足，本提案可能会被取消。取消不会成为对您不利的记录。'
-    }
+    /* 紹介は紹介登録者のみ（条件付き提案は行わない・2026-09-10）。未達条件の欄は空にする */
+    unmet: []
   },
   {
     id: 'p02', memberId: 'm02', jobId: 'j02', snapshotVersion: 1,
@@ -490,14 +523,14 @@ const NOTICES = [
   }
 ];
 
-/* ---------- 手動連絡タスク（管理側・WeChat等の外部連絡） ---------- */
+/* ---------- 手動連絡タスク（管理側・会員が登録した SNS 等の外部連絡） ---------- */
 const CONTACT_TASKS = [
   { id: 'ct01', memberId: 'm01', channel: 'WeChat', due: '2026-08-08', status: 'open',
     title: '本人確認ビデオ通話の日程調整（王 丽さん）', staff: '佐藤（サンプル）' },
   { id: 'ct02', memberId: 'm02', channel: 'WeChat', due: '2026-08-11', status: 'open',
     title: 'Zoom面接前日リマインド送信（李 明さん）', staff: '佐藤（サンプル）' },
   { id: 'ct03', memberId: 'm07', channel: 'WeChat', due: '2026-08-05', status: 'overdue',
-    title: '新我学堂からの連絡状況の確認（赵 敏さん）', staff: '佐藤（サンプル）' },
+    title: 'パスポートの写しの再提出依頼（赵 敏さん）', staff: '佐藤（サンプル）' },
   { id: 'ct04', memberId: 'm03', channel: 'メール', due: '2026-08-07', status: 'open',
     title: '内定条件書の受領確認（张 伟さん）', staff: '高橋（サンプル）' }
 ];
@@ -507,20 +540,17 @@ const FLAGS = [
   { id: 'public_registration',          name: '一般会員登録',             state: 'on',  note: '運用準備後に有効' },
   { id: 'mainland_china_registration',  name: '中国在住者登録',           state: 'on',  note: '実機試験後に有効（モックでは有効表示）' },
   { id: 'job_proposals',                name: '個別求人提案',             state: 'on',  note: '承認フロー確認後に有効' },
-  { id: 'conditional_proposals',        name: '資格未達の条件付き提案',   state: 'on',  note: '文面承認後に有効' },
+  { id: 'conditional_proposals',        name: '資格未達の条件付き提案',   state: 'off', note: '無効を維持（紹介は紹介登録者のみ・2026-09-10）' },
   { id: 'company_guest_sharing',        name: '企業ゲスト共有',           state: 'on',  note: '同意・誤送信対応確認後に有効' },
   { id: 'pr_video',                     name: 'PR動画',                   state: 'off', note: 'DISABLED_DEFAULT' },
-  { id: 'education_referral',           name: '新我学堂案内',             state: 'on',  note: '別同意・窓口確定後に有効' },
-  { id: 'education_staff_portal',       name: '学堂担当者画面',           state: 'off', note: 'DISABLED_DEFAULT' },
-  { id: 'learning_snapshots',           name: '学習スナップショット',     state: 'off', note: 'DISABLED_DEFAULT' },
-  { id: 'education_subsidy',            name: '教育費補助',               state: 'off', note: 'DISABLED_DEFAULT（決済は作らない）' },
   { id: 'external_auto_notifications',  name: '外部自動通知',             state: 'off', note: 'DISABLED_DEFAULT（手動連絡タスクで運用）' },
   { id: 'company_broadcast',            name: '企業向け定期配信',         state: 'off', note: 'DISABLED_DEFAULT' },
   { id: 'construction_job_route',       name: '建設業務の提案',           state: 'off', note: '適法経路確認まで無効（operator別）' },
+  { id: 'referral_partner_cooperative', name: '協同組合への情報提供',     state: 'off', note: '本人のオプトイン同意と契約締結まで無効' },
+  { id: 'overseas_placement',           name: '国外にわたる職業紹介',     state: 'on',  note: '変更届出が受理済み。相手先国=中華人民共和国・取扱開始2026-08-27。証憑の相手先国の範囲だけが開く' },
   { id: 'self_application_route',       name: '本人申請ルート',           state: 'off', note: '運用・必要書類確定後に有効' },
   { id: 'sending_organization_route',   name: '送出機関ルート',           state: 'off', note: '契約・資格確認後に有効' },
   { id: 'yingpin_connector',            name: '櫻聘連携',                 state: 'off', note: 'DISABLED_DEFAULT（当面使用しない）' },
-  { id: 'education_api_connector',      name: '新我学堂API',              state: 'off', note: 'DISABLED_DEFAULT（将来API）' },
   { id: 'senior_member_features',       name: '先輩会員',                 state: 'off', note: '将来実装' }
 ];
 
@@ -541,48 +571,75 @@ const AUDIT = [
   { at: '2026-07-12 21:09', actor: 'システム',       action: '会員登録（本人確認前）', target: 'm02（メールあり）' }
 ];
 
-/* ---------- 教育連携（新我学堂・外部）
- * 新我学堂 = 日中交流センター有限会社が運営する外部教育サービス。
- * 同意済み・割当済みの会員のみ学堂担当者画面に表示される。 ---------- */
-const EDUCATION = [
-  {
-    memberId: 'm01', status: 'interested',
-    note: '案内希望（2026-08-02）。共有同意はまだ取得していないため、学校側へは何も送られていません。'
-  },
-  {
-    memberId: 'm07', status: 'shared',
-    consentAt: '2026-07-28', consentVersion: 'v1.0',
-    sharedItems: ['氏名', '連絡手段（WeChat）', '希望講座の概要（日本語会話）', '希望連絡時間帯', '外部連携ID（EX-2049）'],
-    note: '学校からの初回連絡待ち。履歴書・求人情報などは共有していません。'
-  },
-  {
-    memberId: 'm04', status: 'learning',
-    consentAt: '2026-07-20', consentVersion: 'v1.0',
-    sharedItems: ['氏名', '連絡手段（WeChat）', '希望講座の概要（介護日本語）', '希望連絡時間帯', '外部連携ID（EX-2031）'],
-    snapshot: {
-      updatedAt: '2026-08-01', source: '新我学堂（手動更新）', version: 'スナップショット v3',
-      attendance: '12回中11回出席', period: '2026-06-15 〜（受講中）',
-      tests: '第1回テスト 82点 / 第2回テスト 88点', done: 'ひらがな・カタカナ、介護の基本語彙'
-    }
-  },
-  {
-    memberId: 'm06', status: 'withdrawn',
-    consentAt: '2026-07-01', withdrawnAt: '2026-07-25',
-    note: '本人が同意を撤回。学校側へ新規共有は停止済み（撤回はサーバー側で遮断される設計）。'
-  }
-];
-
 /* ---------- 同意履歴（m02のサンプル・要件書 14.1） ---------- */
 const CONSENTS = [
-  { id: 'cs01', memberId: 'm02', purpose: 'パートナー求職会員規約', version: 'v1.0', lang: 'ja', at: '2026-07-12 21:09', status: 'active' },
-  { id: 'cs02', memberId: 'm02', purpose: '個人情報の利用', version: 'v1.0', lang: 'ja', at: '2026-07-12 21:09', status: 'active' },
-  { id: 'cs03', memberId: 'm02', purpose: '求職申込み・職業紹介', version: 'v1.0', lang: 'ja', at: '2026-07-15 13:05', status: 'active' },
-  { id: 'cs04', memberId: 'm02', purpose: '個別求人提案', version: 'v1.0', lang: 'ja', at: '2026-07-15 13:05', status: 'active' },
-  { id: 'cs05', memberId: 'm02', purpose: '特定企業への資料共有（サンプルフードサービス株式会社宛）', version: 'v1.0', lang: 'ja', at: '2026-07-31 18:30', status: 'active',
+  // m01(王丽): 登録時の基本同意のみ(8/1申込・本人確認前)
+  { id: 'cs08', memberId: 'm01', kind: 'terms', purpose: 'パートナー求職会員規約', version: 'v0.1-draft', lang: 'zh', at: '2026-08-01 19:12', status: 'active' },
+  { id: 'cs09', memberId: 'm01', kind: 'privacy', purpose: '個人情報の利用', version: 'v0.1-draft', lang: 'zh', at: '2026-08-01 19:12', status: 'active' },
+  { id: 'cs01', memberId: 'm02', kind: 'terms', purpose: 'パートナー求職会員規約', version: 'v0.1-draft', lang: 'ja', at: '2026-07-12 21:09', status: 'active' },
+  { id: 'cs02', memberId: 'm02', kind: 'privacy', purpose: '個人情報の利用', version: 'v0.1-draft', lang: 'ja', at: '2026-07-12 21:09', status: 'active' },
+  { id: 'cs03', memberId: 'm02', kind: 'placement', purpose: '求職申込み・職業紹介', version: 'v1.0', lang: 'ja', at: '2026-07-15 13:05', status: 'active' },
+  { id: 'cs04', memberId: 'm02', kind: 'job_proposal', purpose: '個別求人提案', version: 'v1.0', lang: 'ja', at: '2026-07-15 13:05', status: 'active' },
+  { id: 'cs05', memberId: 'm02', kind: 'company_share', purpose: '特定企業への資料共有（サンプルフードサービス株式会社宛）', version: 'v1.0', lang: 'ja', at: '2026-07-31 18:30', status: 'active',
     detail: '対象: 履歴書v2・職務経歴書v1・プロフィールPDF v2 / 目的: 選考 / 期間: 14日' },
-  { id: 'cs06', memberId: 'm02', purpose: 'お知らせ・外部通知（WeChat）', version: 'v1.0', lang: 'ja', at: '2026-07-12 21:09', status: 'active' },
-  { id: 'cs07', memberId: 'm02', purpose: 'PR動画利用', version: '—', lang: '—', at: null, status: 'none', detail: '未同意（PR動画は任意です。未提出でも不利益はありません）' }
+  { id: 'cs06', memberId: 'm02', kind: 'notification', purpose: 'お知らせ・外部通知（WeChat）', version: 'v1.0', lang: 'ja', at: '2026-07-12 21:09', status: 'active' },
+  { id: 'cs07', memberId: 'm02', kind: 'pr_video', purpose: 'PR動画利用', version: '—', lang: '—', at: null, status: 'none', detail: '未同意（PR動画は任意です。未提出でも不利益はありません）' },
+  { id: 'cs09', memberId: 'm02', kind: 'referral_partner_cooperative', purpose: 'パートナー協同組合への情報提供', version: '—', lang: '—', at: null, status: 'none', detail: '未同意（オプトイン。建設業務の提案を受け取る場合に同意します）' },
+  { id: 'cs10', memberId: 'm02', kind: 'testimonial', purpose: '公開体験談等の別用途', version: '—', lang: '—', at: null, status: 'none', detail: '未同意（文面は準備中）' }
 ];
+
+/* ---------- 同意文書の本文（目的別9区分・要件書14.1） ----------
+ * 正は supabase/migrations/20260827090000_consent_documents_v1.sql。
+ * 文面を直すときは必ずマイグレーション側と一緒に直す。
+ * 表示は簡体字が先・日本語が後（2026-08-27決定）。日本語が正文、簡体字は参考訳。
+ * terms / privacy は要旨のまま（入会基準・保存年数の確定待ち）。 */
+const CONSENT_DOCS = {
+  terms: {
+    version: 'v0.1-draft', title: 'パートナー求職会員規約（準備中・要旨）',
+    zh: '注册·使用·退会均免费。规约主体为株式会社パートナー。退会可随时提出，本公司不会拒绝。正式规约文本准备中，确定后将作为新版本刊登，重要变更时将请求再次同意。',
+    ja: '会員登録・サービス利用・退会は無料です。規約の主体は株式会社パートナーです。退会はいつでも申し出ることができ、当社はこれを拒否しません。正式な規約文書は準備中で、確定後に新しい版として掲載し、重要な変更時には再同意をお願いします。'
+  },
+  privacy: {
+    version: 'v0.1-draft', title: '個人情報の利用（準備中・要旨）',
+    zh: '使用目的：会员管理、身份确认、职业介绍、面试与选考支援、在留手续指引、咨询应对、通知发送。向第三方提供时，将明示提供对象·目的·项目·期间并取得您的单独同意。同意可随时撤回。正式的隐私政策准备中。',
+    ja: '利用目的: 会員管理、本人確認、職業紹介、面接・選考の支援、在留手続の案内、相談対応、お知らせの送付。第三者への提供は、提供先・目的・項目・期間を示して個別の同意を得てから行います。同意はいつでも撤回できます。正式なプライバシーポリシーは準備中です。'
+  },
+  placement: {
+    version: 'v1.0', title: '求職申込み・職業紹介',
+    zh: '本同意是为了接受株式会社パートナー（收费职业介绍事业 许可番号 11-ユ-301340）提供的职业介绍（职位的单独提案、面试与选考支援、在留手续指引）。求职者无需负担任何介绍费、会费、保证金或违约金。建筑业务的招聘不由株式会社パートナー办理，而是作为パートナー協同組合的免费职业介绍，向另行同意「向パートナー協同組合提供信息」的会员提案。',
+    ja: '株式会社パートナー（有料職業紹介事業 許可番号 11-ユ-301340）による職業紹介（求人の個別提案、面接・選考の支援、在留手続の案内）を受けるための同意です。求職者に紹介料・会費・保証金・違約金の負担は一切ありません。建設業務の求人は株式会社パートナーでは取り扱わず、パートナー協同組合の無料職業紹介として、別の同意（パートナー協同組合への情報提供）をいただいた方にご提案します。'
+  },
+  job_proposal: {
+    version: 'v1.0', title: '個別求人提案',
+    zh: '本同意是指负责人根据您的资格、经验与希望，向您单独提案职位。回复（希望应聘·希望咨询·此次不考虑）由您决定，未回复不视为同意。每个提案都设有回复期限（初始为5个工作日，视职位而定）。逾期未回复将视为此次不考虑，不会因此产生任何不利影响。即使选择不考虑，也不会影响此后的职位提案与支援。',
+    ja: '担当者があなたの資格・経験・希望に合わせて求人を個別に提案することへの同意です。回答（希望する・相談したい・見送る）はあなたが決め、無回答は同意とみなされません。提案には回答期限があります（初期は5営業日。求人によって異なります）。期限までに回答がない場合は見送りとして扱い、そのことで不利益はありません。見送っても、その後の求人提案や支援に不利益はありません。'
+  },
+  company_share: {
+    version: 'v1.0', title: '特定企業への資料共有',
+    zh: '本同意是指在设定的期限内，向指定企业共享您所选择的资料版本。共享对象企业、目的、资料版本与期限，均逐次单独向您确认。撤回同意后，已发出的共享链接自该时点起也无法再浏览（因为企业每次打开时都会确认同意状态）。我们要求共享对象企业不得将资料再转发给第三方。已下载的资料无法通过技术手段收回。',
+    ja: '指名された企業へ、あなたが選んだ資料の版を期限付きで共有することへの同意です。企業・目的・資料版・期間ごとに個別に確認します。同意を撤回すると、すでにお渡ししている共有リンクからの閲覧もその時点で止まります（企業が開くたびに同意の有無を確認しているためです）。共有先の企業には、資料を第三者へ再配布しないことを条件としています。ダウンロード済みの資料は技術的に回収できません。'
+  },
+  pr_video: {
+    version: 'v1.0', title: 'PR動画利用',
+    zh: '本同意涉及PR视频的拍摄、保存以及向企业的限定共享。PR视频为自愿提交，未提交不会产生任何不利影响。不会在社交媒体等平台向公众公开。',
+    ja: 'PR動画の撮影・保存・企業への限定共有に関する同意です。PR動画は任意で、未提出でも不利益はありません。SNS等への一般公開はしません。'
+  },
+  notification: {
+    version: 'v1.0', title: 'お知らせ・外部通知',
+    zh: '本同意是指以站内通知作为正式记录，并接受通过WeChat等方式的辅助联络。',
+    ja: 'サイト内のお知らせを正式な記録とし、WeChat等での補助連絡を受け取ることへの同意です。'
+  },
+  referral_partner_cooperative: {
+    version: 'v1.0', title: 'パートナー協同組合への情報提供',
+    zh: 'パートナー協同組合（法人番号 7030005007147）是与株式会社パートナー不同的法人。建筑业务的招聘由该协同组合以免费职业介绍的方式办理。本同意是为了让您能够收到该协同组合的提案。提供的仅限于提案所需的最小限度信息，不包括咨询·举报的内容、身份证原件、以及在其他介绍主体处的提案·选考记录。即使不同意，也不会影响您从株式会社パートナー获得的提案与支援。同意可随时撤回，撤回后不再进行新的提供。何人的信息、于何时、为哪个案件提供给了该协同组合，均可在本页面确认。',
+    ja: 'パートナー協同組合（法人番号 7030005007147）は株式会社パートナーとは別の法人です。建設業務の求人は同組合が無料職業紹介として取り扱います。この同意は、あなたが同組合からの提案を受け取れるようにするためのものです。渡すのは提案に必要な最小限の情報だけで、相談・通報の内容、身分証の原本、他の紹介主体での提案・選考の履歴は渡しません。同意しなくても、株式会社パートナーからの提案・支援に不利益はありません。同意はいつでも撤回でき、撤回後は新しい提供を行いません。誰の情報を・いつ・どの案件のために渡したかは、この画面で確認できます。'
+  },
+  testimonial: {
+    version: 'v0.2-draft', title: '公開体験談等の別用途',
+    zh: '本同意是指公开您以自己的语言讲述的体验谈等内容（与面向企业的PR视频是不同的同意）。公开场所仅限于株式会社パートナー运营的本网站，不会刊登在其他网站、社交媒体或印刷物上。姓名以英文缩写或化名显示，不使用真实姓名。刊登期限不作限定（无期限）。同意可随时撤回，收到撤回申请后，我们会删除已公开的体验谈。',
+    ja: '体験談などをあなたの言葉で公開させていただく場合の同意です（企業向けのPR動画とは別の同意です）。公開する場所は株式会社パートナーが運営する本サイトに限り、他のサイト・SNS・印刷物には掲載しません。お名前はイニシャルまたは仮名で表示し、実名は出しません。掲載期間は定めません（無期限）。同意はいつでも撤回でき、撤回のお申し出をいただいた場合は、すでに公開している体験談を削除します。'
+  }
+};
 
 /* ---------- 保存・削除区分（年数は専門家確認後に設定。コード直書き禁止） ---------- */
 const RETENTION = [
