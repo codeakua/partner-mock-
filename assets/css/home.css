@@ -1,0 +1,744 @@
+/* =========================================================
+ * パートナー求職会員サイト モック — トップページ（index.html）だけの見た目
+ * 本番のトップを直したら、ここと index.html も合わせる。
+ *   1. 見本の style.css に無い土台（web/src/app/globals.css から必要な分だけ）
+ *   2. 見本だけの調整（モック帯・⚙ボタン）
+ *   3. web/src/app/(home)/home.css の写し（そのまま。直接は直さない）
+ * ======================================================= */
+
+/* ---------- 1. 土台 ---------- */
+.lp-home {
+  --font-latin: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, "PT Latin Ext", system-ui, 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+  --text-sub: #545B65;
+  --text-faint: #636A74;
+}
+.lp-home .lang-pill { font-size: 13px; }
+.lang-select { position: relative; cursor: pointer; }
+.lang-select::after { content: "▾"; font-size: 11px; margin-left: 1px; }
+.lang-select select {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  opacity: 0; cursor: pointer; font-size: 16px; /* iOS の拡大を防ぐ */
+}
+.lang-select:focus-within { box-shadow: 0 0 0 3px var(--ring); border-color: var(--primary); }
+
+.page-nav {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  padding: 2px 16px 0;
+}
+.page-nav-item {
+  display: flex; align-items: center; gap: 9px;
+  min-height: 56px; padding: 10px 11px;
+  background: var(--card); border: 1.5px solid var(--line);
+  border-radius: var(--r-md); box-shadow: var(--shadow-card);
+  font-size: 13px; font-weight: 700; color: var(--text);
+  transition: all .18s; -webkit-tap-highlight-color: transparent;
+}
+.page-nav-item:active {
+  transform: scale(.97);
+  background: var(--primary-softer); border-color: var(--primary);
+}
+
+.tp-boundary { position: relative; margin: 2px 0 18px; text-align: center; }
+.tp-boundary::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid var(--primary-deep); }
+.tp-boundary span {
+  position: relative; display: inline-block; max-width: 92%;
+  background: var(--primary-deep); color: #fff; border-radius: 999px;
+  padding: 6px 14px; font-size: 12.5px; font-weight: 800; line-height: 1.45;
+}
+
+/* アイコンは index.html の先頭の <symbol> を <use> で呼ぶ。線の指定をここでまとめて渡す */
+.lp-icon { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- 2. 見本だけの調整 ---------- */
+.lp-body .banner-mock { color: #705519; text-wrap: balance; }
+.lp-body #demo-handle { right: 14px; bottom: calc(84px + env(safe-area-inset-bottom)); }
+.lp-copyright a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- 3. web/src/app/(home)/home.css の写し ---------- */
+/* 公開ページを行き来しても、トップ以外の画面には効かせない。 */
+.lp-home {
+  --lp-paper: #fbf7f0;
+  --lp-ink: #1b2a41;
+  --lp-text: #2b3444;
+  --lp-muted: #545b65;
+  --lp-deep: #0b5e57;
+  --lp-green: #0b6b62;
+  --lp-mint: #e3f1ec;
+  --lp-sky: #dcebf5;
+  --lp-amber: #f2b33d;
+  --lp-honey: #fbebc8;
+  --lp-line: #dae5df;
+  --lp-shadow: 0 1px 2px #1244390a, 0 8px 24px #1244390d;
+  --lp-gutter: 20px;
+  --lp-space: 56px;
+  --lp-safe: calc(64px + env(safe-area-inset-bottom, 0px));
+  --lp-h2: clamp(24px, 5.8vw, 36px);
+  --lp-short-wrap: balance;
+  color-scheme: light;
+  color: var(--lp-text);
+  background: var(--lp-paper);
+  font-size: 15px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: #0b6b6226;
+}
+:is([data-lang="en"], [data-lang="id"], [data-lang="vi"]) .lp-home { line-height: 1.65; }
+/* 日本語は本文・札・ボタンも文節単位で折る。長い語が幅を超えた時だけ anywhere で逃がす。 */
+[data-lang="ja"] .lp-home {
+  --lp-short-wrap: pretty;
+  word-break: auto-phrase;
+  text-wrap: pretty;
+}
+/* 一まとまりでも行より長ければ、枠内でさらに折り返す。 */
+[data-lang="ja"] .lp-phrase { display: inline-block; max-width: 100%; vertical-align: top; }
+.lp-home ::selection { background: var(--lp-honey); color: var(--lp-ink); }
+.lp-home :where(h1,h2,h3,h4) {
+  color: var(--lp-ink);
+  font-weight: 850;
+  line-height: 1.4;
+  text-wrap: var(--lp-short-wrap);
+}
+.lp-home :where(h1,h2) { text-wrap: balance; }
+.lp-home h2 { font-size: var(--lp-h2); letter-spacing: -.025em; }
+.lp-home h3 { font-size: clamp(18px, 2.1vw, 22px); }
+.lp-home h4 { font-size: clamp(16px, 1.6vw, 20px); }
+.lp-home p { text-wrap: pretty; }
+.lp-home :where(section, h1, h2, a, summary, input, textarea, select, button) {
+  scroll-margin-top: calc(96px + env(safe-area-inset-top, 0px));
+  scroll-margin-bottom: var(--lp-safe);
+}
+.lp-home :is(a, summary, input, textarea, select, button):focus-visible,
+.lp-header .lang-select:focus-within {
+  outline: 3px solid var(--lp-ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
+}
+.lp-home .banner-dev { color: #705519; text-wrap: balance; }
+.lp-wrap {
+  width: min(1200px, 100% - 2 * var(--lp-gutter));
+  margin-inline: auto;
+}
+.lp-block { padding-block: var(--lp-space); }
+.lp-wrap > *, .lp-card > * { min-width: 0; }
+.lp-heading { margin-bottom: 24px; }
+.lp-index {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  font: 800 14px/20px var(--font-latin);
+  font-variant-numeric: tabular-nums;
+  color: var(--lp-green);
+  letter-spacing: .16em;
+}
+.lp-index::after { content: ""; width: 64px; height: 1px; background: currentColor; }
+.lp-icon { flex: none; width: 24px; height: 24px; color: inherit; }
+.lp-disc, .lp-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--lp-mint);
+  color: var(--lp-green);
+}
+.lp-card {
+  padding: 16px;
+  border-radius: 20px;
+  background: white;
+  box-shadow: var(--lp-shadow);
+}
+.lp-button, .lp-login, .lp-text-link, .lp-menu a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--lp-green);
+  font-weight: 750;
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: var(--lp-short-wrap);
+}
+.lp-button {
+  width: 100%;
+  max-width: 100%;
+  min-height: 52px;
+  padding: 12px 24px;
+  margin-top: 24px;
+  gap: 16px;
+  border-radius: 999px;
+  font-weight: 800;
+}
+.lp-button .lp-icon { width: 20px; height: 20px; }
+.lp-outline { border: 1.5px solid var(--lp-green); }
+.lp-register {
+  min-height: 56px;
+  font-size: 17px;
+  color: white;
+  background: var(--lp-green);
+  box-shadow: 0 6px 16px #0b6b621f;
+}
+.lp-text-link { text-decoration: underline; text-underline-offset: 4px; }
+.lp-text-link .lp-icon { width: 18px; height: 18px; }
+
+/* 帯は検証環境の案内に続けて、スクロール時は画面の端に留める。 */
+.lp-header, .lp-bar {
+  z-index: 30;
+  background: rgb(251 247 240 / 94%);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.lp-header {
+  position: sticky;
+  top: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  border-bottom: 1px solid #1b2a411a;
+}
+.lp-head-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding-block: 8px;
+}
+.lp-brand {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 0;
+  gap: 8px;
+  margin-right: auto;
+  color: var(--lp-ink);
+  font-size: 15px;
+  font-weight: 850;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.lp-brand small { display: block; font-size: 11px; font-weight: 650; margin-top: 4px; color: var(--lp-muted); }
+.lp-mark { width: 36px; height: 36px; border-radius: 12px; background: var(--lp-green); color: white; }
+.lp-header .lang-select {
+  height: auto;
+  min-height: 44px;
+  min-width: 48px;
+  padding-inline: 10px;
+  gap: 4px;
+  border: 0;
+  box-shadow: inset 0 0 0 1px #a3bfb7;
+  color: var(--lp-ink);
+}
+.lp-login { flex: none; font-size: 14px; }
+.lp-menu, .lp-header .lp-button { display: none; }
+.lp-bar {
+  position: fixed;
+  inset: auto 0 0;
+  padding: 8px var(--lp-gutter) calc(8px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -1px #1b2a411a;
+}
+.lp-bar[aria-hidden="true"] { transform: translateY(110%); visibility: hidden; pointer-events: none; }
+.lp-bar .lp-button { min-height: 48px; padding-block: 8px; margin: 0; box-shadow: none; font-size: 16px; }
+
+/* 紙の地の上に、絵の実寸にかかわらず下端のそろった舞台を置く。 */
+.lp-image { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.lp-hero { padding-block: 16px var(--lp-space); }
+.lp-scene {
+  position: relative;
+  height: clamp(150px, 41vw, 170px);
+  isolation: isolate;
+  overflow: clip;
+  border-radius: 32px 32px 32px 32px / 48px 48px 32px 32px;
+  background: var(--lp-mint);
+  margin-bottom: 16px;
+}
+.lp-sun, .lp-sky { position: absolute; z-index: -1; }
+.lp-sun {
+  top: 8%;
+  right: 9%;
+  height: 49%;
+  aspect-ratio: 1;
+  background: var(--lp-amber);
+  border-radius: 50%;
+}
+.lp-sky { inset: 0; width: 100%; height: 100%; }
+.lp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 16px;
+  color: var(--lp-deep);
+  background: var(--lp-mint);
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.4;
+  text-wrap: var(--lp-short-wrap);
+}
+.lp-badge .lp-icon { width: 18px; height: 18px; }
+.lp-hero h1 {
+  margin-block: 12px;
+  font-size: clamp(27px, 8.2vw, 46px);
+  font-weight: 900;
+  line-height: 1.28;
+  letter-spacing: -.025em;
+}
+.lp-hero h1 span { display: block; color: var(--lp-green); }
+.lp-hero .lp-sub { font-weight: 500; text-wrap: var(--lp-short-wrap); }
+.lp-facts {
+  margin-top: 16px;
+  padding-inline: 16px;
+  border-radius: 20px;
+  background: white;
+  box-shadow: var(--lp-shadow);
+}
+.lp-fact {
+  text-wrap: var(--lp-short-wrap);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  padding-block: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 700;
+}
+.lp-facts li + li { border-top: 1px solid var(--lp-line); }
+.lp-fact .lp-disc { width: 32px; height: 32px; }
+.lp-fact .lp-icon { width: 20px; height: 20px; }
+.lp-fact > .lp-icon { width: 16px; height: 16px; margin-left: auto; color: var(--lp-green); }
+.lp-cost { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; color: var(--lp-ink); }
+.lp-cost small { font-size: 12.5px; color: var(--lp-green); text-decoration: underline; text-underline-offset: 3px; }
+.lp-hero .lp-register { margin-top: 16px; }
+.lp-boundary-note, .lp-license, .lp-account, .lp-elig-note, .lp-fee-note, .lp-callout, .lp-form > p, .lp-wechat figcaption {
+  color: var(--lp-muted);
+  font-size: 14px;
+}
+.lp-boundary-note { margin-top: 12px; }
+.lp-account { text-align: center; }
+.lp-account a { margin-left: 4px; }
+.lp-license { padding-top: 12px; border-top: 1px solid #1b2a4126; font-size: 13px; }
+
+/* 費用・対象者・お手伝い */
+.lp-fees { background: #f0f7f3; }
+.lp-fees h2 span {
+  background: linear-gradient(transparent 69%, var(--lp-honey) 69%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.lp-checks, .lp-people, .lp-staff, .lp-features, .lp-pair { display: grid; gap: 12px; }
+.lp-checks .lp-card, .lp-people .lp-card, .lp-staff .lp-card, .lp-features .lp-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.lp-checks .lp-card, .lp-people .lp-card { color: var(--lp-ink); font-weight: 750; line-height: 1.6; }
+.lp-checks .lp-disc { width: 24px; height: 24px; background: var(--lp-green); color: white; }
+.lp-checks .lp-icon { width: 16px; height: 16px; }
+.lp-fee-note, .lp-elig-note { margin-top: 24px; }
+.lp-elig-note, .lp-contact-lead { max-width: 54rem; }
+.lp-services, .lp-after { background: #fffdf9; }
+.lp-services h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block: 32px 16px;
+}
+.lp-services h3::before {
+  content: "";
+  width: 4px;
+  height: 1em;
+  flex: none;
+  border-radius: 8px;
+  background: var(--lp-green);
+}
+.lp-plate {
+  position: relative;
+  width: 96px;
+  aspect-ratio: 1;
+  flex: none;
+  overflow: clip;
+  background: var(--lp-mint);
+  border-radius: 16px;
+}
+.lp-card:nth-child(even) .lp-plate { background: var(--lp-sky); }
+/* 切り抜き後の画像の自然な高さで、表示枠を押し広げない。 */
+.lp-plate .lp-image, .lp-scene .lp-image { position: absolute; inset: 0; }
+/* 腰までの絵には下端に約3%の透明な余白がある。地の端に腰が接する位置まで下げる。 */
+.lp-scene .lp-image, .lp-after .lp-image { top: 3.2%; }
+.lp-home .lp-features .lp-card { align-items: flex-start; background: var(--lp-mint); box-shadow: none; }
+.lp-features .lp-disc { background: white; }
+.lp-card :is(h3,h4) + p, .lp-step p { margin-top: 8px; }
+.lp-services .lp-card p { font-size: 14px; }
+.lp-after .lp-card { padding-bottom: 24px; }
+.lp-after .lp-plate {
+  width: 100%;
+  aspect-ratio: 3/2;
+  max-height: 220px;
+  margin-bottom: 16px;
+}
+
+/* 5段の線は文字の折り返しに合わせて伸縮する。境目の横線だけを点線にする。 */
+.lp-steps { position: relative; }
+.lp-steps li { position: relative; }
+.lp-steps li:not(:last-child) { padding-bottom: 32px; }
+.lp-steps li:not(:last-child)::after, .lp-steps li:nth-child(3)::before {
+  content: "";
+  position: absolute;
+  inset: 20px auto 0 19px;
+  width: 2px;
+  background: #9bc8ba;
+}
+.lp-steps li:nth-child(3)::before { top: 0; }
+.lp-step { position: relative; z-index: 1; display: grid; grid-template-columns: 40px 1fr; gap: 16px; }
+.lp-step > span {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--lp-green);
+  background: var(--lp-paper);
+  color: var(--lp-green);
+  font: 800 18px/1 var(--font-latin);
+}
+.lp-steps li:nth-child(n+3) .lp-step > span { background: var(--lp-green); color: white; }
+.lp-step h3 { padding-top: 6px; }
+.lp-divider.tp-boundary { z-index: 1; margin: 0 0 32px; }
+.lp-divider.tp-boundary::before { border-top: 2px dashed #b98b39; }
+.lp-divider.tp-boundary span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  max-width: calc(100% - 32px);
+  border-radius: 16px;
+  font-size: 14px;
+  text-align: start;
+  text-wrap: var(--lp-short-wrap);
+  color: var(--lp-ink);
+  background: var(--lp-honey);
+}
+.lp-flow-note { margin-top: 32px; }
+.lp-callout {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  background: white;
+  color: var(--lp-text);
+  border-radius: 20px;
+}
+.lp-callout .lp-icon { color: var(--lp-green); }
+
+/* 登録と窓口 */
+.lp-invite {
+  color: white;
+  background: radial-gradient(circle at 50% 18%, #ffffff14, transparent 48%), var(--lp-deep);
+}
+.lp-invite .lp-wrap { display: grid; align-items: center; gap: 32px; }
+.lp-round {
+  position: relative;
+  width: min(200px, 75%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--lp-paper);
+  margin-inline: auto;
+}
+.lp-round .lp-image { position: absolute; inset: 0; padding: 6%; }
+.lp-invite h2 { color: white; margin-bottom: 12px; }
+.lp-invite .lp-register { color: var(--lp-ink); background: var(--lp-amber); }
+.lp-invite .lp-hint { margin-top: 12px; font-size: 14px; }
+.lp-alternative { margin-top: 24px; padding-top: 24px; border-top: 1px solid #ffffff52; }
+.lp-alternative a { display: flex; width: fit-content; max-width: 100%; color: var(--lp-honey); }
+.lp-contact .lp-pair { align-items: start; margin-top: 24px; gap: 16px; }
+.lp-contact .lp-callout, .lp-contact .lp-button { margin-top: 8px; }
+.lp-wechat h3, .lp-form summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  list-style: none;
+  color: var(--lp-ink);
+  font-size: clamp(16px, 1.7vw, 20px);
+  font-weight: 800;
+  line-height: 1.4;
+}
+.lp-wechat > p {
+  margin-left: 56px;
+  color: var(--lp-green);
+  font: 750 23px/1.4 var(--font-latin);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+  user-select: all;
+}
+.lp-wechat figure { margin-top: 16px; display: grid; align-items: center; justify-items: center; gap: 16px; }
+.lp-wechat img { width: 168px; height: auto; }
+.lp-form.lp-card { padding: 0 16px; }
+.lp-form summary { padding-block: 16px; cursor: pointer; border-radius: 12px; }
+.lp-form summary:focus-visible { outline-offset: -3px; box-shadow: none; }
+.lp-form summary::-webkit-details-marker { display: none; }
+.lp-switch {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--lp-green);
+}
+.lp-switch .lp-icon { width: 16px; height: 16px; transform: rotate(90deg); }
+.lp-form[open] .lp-switch .lp-icon { transform: rotate(-90deg); }
+.lp-form:not([open]) .lp-close, .lp-form[open] .lp-open { display: none; }
+.lp-form[open] { padding-bottom: 24px; }
+.lp-form > p { margin-block: 8px 16px; }
+.lp-form .input { min-width: 0; max-width: 100%; min-height: 48px; font-size: 16px; }
+.lp-form .hint { font-size: 13px; }
+.lp-form .req { color: var(--lp-deep); }
+.lp-form button { background: var(--lp-green); min-height: 48px; border-radius: 999px; }
+.lp-contact .lp-callout { background: var(--lp-honey); color: var(--lp-ink); }
+.lp-contact .lp-callout .lp-icon { color: inherit; }
+
+/* 案内と運営会社 */
+.lp-guide { background: #f0f7f3; }
+.lp-pages.page-nav { padding: 0; margin-top: 24px; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lp-tile.lp-card {
+  min-height: 76px;
+  border: none;
+  padding: 12px;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--lp-green);
+}
+.lp-tile span { flex: 1; line-height: 1.45; color: var(--lp-ink); text-wrap: var(--lp-short-wrap); }
+.lp-tile .lp-icon:last-child { width: 16px; height: 16px; }
+.lp-footer {
+  font-size: 14px;
+  padding: var(--lp-space) 0 calc(32px + var(--lp-safe));
+  color: white;
+  background: var(--lp-ink);
+}
+.lp-footer h2 { font-size: 15px; color: var(--lp-mint); }
+.lp-company { font-weight: 800; font-size: 22px; margin-block: 8px; }
+.lp-copyright {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #ffffff38;
+  font-size: 13px;
+  color: var(--lp-mint);
+}
+
+/* 文字量の多い言語でも、最初の操作まで画面内に収める。 */
+@media (max-width: 767px) {
+  :is([data-lang="en"], [data-lang="id"], [data-lang="vi"]) .lp-scene {
+    height: clamp(124px, 40vw - 12px, 170px);
+    margin-bottom: 12px;
+  }
+  :is([data-lang="en"], [data-lang="id"], [data-lang="vi"]) .lp-hero h1 {
+    font-size: clamp(23px, 6.7vw, 38px);
+    line-height: 1.15;
+    margin-block: 8px;
+  }
+  :is([data-lang="en"], [data-lang="id"], [data-lang="vi"]) .lp-facts { margin-top: 12px; }
+  :is([data-lang="en"], [data-lang="id"], [data-lang="vi"]) .lp-fact { line-height: 1.4; }
+}
+@media (max-width: 429px) {
+  :is([data-lang="en"], [data-lang="id"]) .lp-pages.page-nav { grid-template-columns: minmax(0, 1fr); }
+  .lp-head-row { gap: 8px; }
+  .lp-brand { font-size: 14px; }
+  .lp-header .lang-select { padding-inline: 8px; }
+  .lp-tile.lp-card { flex-direction: column; align-items: flex-start; position: relative; padding: 16px; }
+  .lp-tile .lp-icon:last-child { position: absolute; right: 12px; top: 20px; }
+  :is([data-lang="en"], [data-lang="id"]) .lp-tile.lp-card { flex-direction: row; align-items: center; gap: 16px; }
+  :is([data-lang="en"], [data-lang="id"]) .lp-tile .lp-icon:last-child { position: static; }
+}
+@media (max-width: 359px) {
+  .lp-head-row { gap: 8px; width: calc(100% - 24px); }
+  .lp-brand { font-size: 13px; gap: 4px; }
+  .lp-mark { width: 32px; height: 32px; }
+  .lp-header .lang-select .icon { display: none; }
+  .lp-login { font-size: 13px; }
+  :is([data-lang="en"], [data-lang="id"], [data-lang="vi"]) .lp-hero { padding-top: 8px; }
+  :is([data-lang="en"], [data-lang="id"], [data-lang="vi"]) .lp-scene { height: 116px; }
+  .lp-staff .lp-card { gap: 12px; padding: 12px; }
+  .lp-facts { padding-inline: 12px; }
+  .lp-fact { gap: 8px; }
+  .lp-button { padding-inline: 16px; }
+  .lp-register { font-size: 16px; gap: 8px; }
+}
+@media (min-width: 768px) {
+  .lp-home { --lp-gutter: 32px; --lp-space: 64px; --lp-safe: 0px; font-size: 16px; }
+  .lp-bar { display: none; }
+  .lp-head-row { gap: 24px; min-height: 72px; }
+  .lp-brand { font-size: 17px; }
+  .lp-brand small { font-size: 12px; }
+  .lp-mark { width: 40px; height: 40px; }
+  .lp-header .lang-select { padding-inline: 16px; }
+  .lp-heading { margin-bottom: 32px; }
+  .lp-button { width: fit-content; min-width: 248px; gap: 24px; }
+  .lp-hero { padding-top: 32px; }
+  .lp-scene { height: 248px; margin-bottom: 24px; }
+  .lp-badge { font-size: 14px; padding: 6px 16px; border-radius: 24px; }
+  .lp-hero h1 { margin-block: 16px; }
+  .lp-hero .lp-register { width: 100%; }
+  .lp-account { text-align: start; }
+  .lp-facts { padding-inline: 24px; }
+  .lp-fact { font-size: 15px; }
+  .lp-cost small { font-size: 14px; }
+  .lp-checks, .lp-people, .lp-staff, .lp-features, .lp-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .lp-card { padding: 24px; }
+  .lp-callout { padding: 24px; gap: 16px; }
+  .lp-fee-note, .lp-elig-note, .lp-callout, .lp-form > p, .lp-wechat figcaption { font-size: 15px; }
+  .lp-services h3 { margin-top: 48px; margin-bottom: 24px; }
+  .lp-services .lp-card p { font-size: 15px; }
+  .lp-steps .lp-step { gap: 24px; }
+  .lp-invite .lp-wrap { grid-template-columns: 1.6fr 1fr; }
+  .lp-invite { background: radial-gradient(circle at 75% 45%, #ffffff18, transparent 44%), var(--lp-deep); }
+  .lp-round { order: 1; width: min(100%, 240px); }
+  /* 読む順は変えず、フォームを開くと右側の注意とボタンも一緒に下げる。 */
+  .lp-contact .lp-pair { gap: 24px; margin-top: 32px; }
+  .lp-wechat { grid-row: 1 / span 3; }
+  .lp-contact .lp-callout, .lp-contact .lp-button { margin-top: 0; }
+  .lp-contact .lp-button { align-self: end; }
+  .lp-form.lp-card { padding-inline: 24px; }
+  .lp-form summary { padding-block: 24px; }
+  .lp-pages.page-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .lp-tile.lp-card { padding: 16px; gap: 12px; font-size: 15px; }
+}
+@media (min-width: 1024px) {
+  .lp-home { --lp-gutter: 48px; --lp-space: 96px; }
+  .lp-head-row { min-height: 80px; gap: 16px; }
+  .lp-menu { display: flex; flex: none; justify-content: center; gap: 12px; margin-right: auto; }
+  .lp-menu a { flex: none; font-size: 13px; color: var(--lp-ink); white-space: nowrap; }
+  .lp-header .lp-button { display: inline-flex; min-width: 0; font-size: 14px; margin: 0; min-height: 44px; padding: 8px 16px; gap: 8px; }
+  .lp-header .lp-button .lp-icon { width: 16px; height: 16px; }
+  .lp-header .lp-button { flex: none; }
+  :is([data-lang="en"], [data-lang="id"], [data-lang="vi"]) .lp-head-row { gap: 12px; }
+  :is([data-lang="id"], [data-lang="vi"]) .lp-header .lp-button { font-size: 13px; font-weight: 700; padding-inline: 12px; }
+  :is([data-lang="id"], [data-lang="vi"]) .lp-header .lp-button .lp-icon { display: none; }
+  :is([data-lang="id"], [data-lang="vi"]) .lp-header .lang-select { padding-inline: 8px; }
+  :is([data-lang="id"], [data-lang="vi"]) .lp-brand { font-size: 14px; font-weight: 750; }
+  [data-lang="id"] .lp-mark { width: 36px; height: 36px; }
+  .lp-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(32px, 4vw, 64px);
+    padding-block: 48px 64px;
+  }
+  .lp-copy { grid-column: 1; grid-row: 1; }
+  .lp-scene { grid-column: 2; height: auto; aspect-ratio: 1.25; border-radius: 50% 50% 32px 32px / 45% 45% 32px 32px; margin: 0; }
+  .lp-hero h1 { font-size: clamp(50px, 4.15vw, 56px); line-height: 1.25; }
+  [data-lang="ja"] .lp-hero .lp-sub { font-size: clamp(16px, 1.35vw, 18px); }
+  [data-lang="ja"] .lp-boundary-note { max-width: 32em; }
+  :is([data-lang="en"], [data-lang="id"], [data-lang="vi"]) .lp-hero h1 { font-size: clamp(39px, 3.55vw, 50px); line-height: 1.12; }
+  .lp-hero .lp-register { margin-top: 24px; }
+  .lp-fee-grid, .lp-flow-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: max-content max-content 1fr;
+    column-gap: clamp(48px, 6vw, 96px);
+    align-items: start;
+  }
+  .lp-checks, .lp-steps { grid-column: 2; grid-row: 1 / 4; }
+  /* 左の注記が長い言語でも札を引き伸ばさない。文が長い場合は行ごとに伸ばす。 */
+  .lp-checks { align-self: center; }
+  .lp-checks .lp-card {
+    min-height: 96px;
+    gap: 12px;
+    padding: 12px 16px;
+    font-size: clamp(16px, 1.25vw, 17px);
+    font-weight: 800;
+    line-height: 1.4;
+  }
+  .lp-fee-note, .lp-flow-note { grid-column: 1; margin: 0; }
+  .lp-people { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lp-people .lp-disc, .lp-features .lp-disc { width: 52px; height: 52px; }
+  .lp-people .lp-icon, .lp-features .lp-icon { width: 28px; height: 28px; }
+  .lp-staff, .lp-pages.page-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .lp-staff .lp-card { display: block; padding: 16px 16px 24px; }
+  .lp-staff .lp-plate { width: 100%; margin-bottom: 24px; }
+  .lp-staff :is(h4,p) { margin-inline: 4px; }
+  .lp-pair { gap: 24px; }
+  .lp-after .lp-plate { max-height: 280px; margin-bottom: 24px; }
+  .lp-invite .lp-wrap { grid-template-columns: 1.25fr 1fr; gap: 64px; }
+  .lp-invite h2 { font-size: clamp(36px, 3.4vw, 44px); }
+  .lp-round { width: min(100%, 400px); }
+  .lp-wechat figure { grid-template-columns: 168px 1fr; }
+  .lp-tile.lp-card { padding: 20px; gap: 16px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .lp-menu a:nth-child(n+4) { display: none; }
+  .lp-header .lang-select { padding-inline: 10px; }
+  .lp-brand { font-size: 15px; }
+  .lp-head-row { gap: 12px; }
+  :is([data-lang="en"], [data-lang="id"], [data-lang="vi"]) .lp-menu a:nth-child(3) { display: none; }
+}
+@media (min-width: 1280px) {
+  .lp-menu { gap: 20px; }
+  .lp-menu a { font-size: 14px; }
+  :is([data-lang="en"], [data-lang="id"], [data-lang="vi"]) .lp-menu { gap: 12px; }
+  :is([data-lang="en"], [data-lang="id"], [data-lang="vi"]) .lp-menu a { font-size: 13px; font-weight: 600; }
+  [data-lang="id"] .lp-menu a { letter-spacing: -.015em; }
+  .lp-staff, .lp-features, .lp-people { gap: 24px; }
+  .lp-staff .lp-card { padding: 20px 20px 32px; }
+  .lp-wechat.lp-card { padding: 32px; }
+  .lp-form.lp-card { padding-inline: 32px; }
+  .lp-form summary { padding-block: 32px; }
+}
+
+/* 読む順は見出し→手順→注記のままにする。見出しの追従範囲は注記の手前まで。 */
+@media (min-width: 1024px) and (min-height: 700px) {
+  .lp-flow-grid {
+    --lp-title-space: 112px;
+    --lp-note-space: 360px;
+    grid-template-rows: var(--lp-title-space) auto 1fr;
+  }
+  :is([data-lang="en"], [data-lang="id"], [data-lang="vi"]) .lp-flow-grid {
+    --lp-title-space: 160px;
+    --lp-note-space: 456px;
+  }
+  .lp-flow-title { grid-area: 1 / 1 / 4; align-self: stretch; margin-bottom: var(--lp-note-space); }
+  .lp-flow-title .lp-heading { position: sticky; top: 104px; margin-bottom: 0; }
+  .lp-flow-note { grid-row: 2; position: sticky; top: calc(104px + var(--lp-title-space)); }
+}
+@media (min-width: 1024px) and (max-width: 1100px) and (min-height: 700px) {
+  [data-lang="id"] .lp-flow-grid { --lp-title-space: 208px; --lp-note-space: 496px; }
+}
+@media (hover: hover) {
+  .lp-menu a:hover, .lp-login:hover { color: var(--lp-green); text-decoration: underline; text-underline-offset: 5px; }
+  .lp-text-link:hover, .lp-fact:hover small { text-decoration-thickness: 2px; }
+  .lp-register:hover { background: var(--lp-deep); }
+  .lp-outline:hover { background: var(--lp-mint); }
+  .lp-invite .lp-register:hover { background: #ffca61; }
+  .lp-card:hover, .lp-button:hover { box-shadow: 0 2px 4px #1244390d, 0 12px 28px #12443917; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* 費用・窓口への移動だけを滑らかにし、通常の画面切替に持ち越さない。 */
+  html:has(.lp-home :target) { scroll-behavior: smooth; }
+  .lp-copy, .lp-scene { animation: lp-in .4s ease-out; }
+  .lp-bar { transition: transform .2s ease, visibility .2s; }
+  .lp-switch .lp-icon { transition: transform .2s; }
+  .lp-home .lp-card, .lp-button { transition: transform .2s, box-shadow .2s, background-color .2s; }
+  @supports (animation-timeline: view()) {
+    .lp-block .lp-heading, .lp-invite .lp-round {
+      animation: lp-in linear;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+  @media (hover: hover) and (min-width: 1024px) {
+    .lp-home .lp-card:hover, .lp-button:hover { transform: translateY(-2px); }
+  }
+  .lp-home .lp-card:active, .lp-home .lp-button:active { transform: translateY(1px); }
+}
+@keyframes lp-in {
+  from { opacity: .94; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-home *, .lp-home *::before, .lp-home *::after { transition: none !important; animation: none !important; }
+  .lp-home :is(.lp-tile, .lang-select, button):active { transform: none; }
+}
